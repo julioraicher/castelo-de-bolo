@@ -13,6 +13,13 @@ const LAYER_UNITS := 2
 ## trava do rio): tiro, mira do mouse e golpes passam por cima dela.
 const LAYER_PASSAGEM := 16
 
+## Altura de "está no raio" (decisão do Julio 2026-12-04, NU-07/IT-05): um
+## padrão para golpe, poder de área e peça no chão, com exceções nomeadas. Em
+## ponte, rampa e margem o mesmo tipo de golpe acerta ou erra igual em toda peça.
+const DY_AREA := 1.8       # golpes, poderes de área, armadilhas, poças, teias
+const DY_EXPLOSAO := 2.5   # explosões e pouso da catapulta (a onda sobe)
+const DY_MIRA := 4.0       # mira e torreta: até a altura da muralha (3,2 m)
+
 ## Lista de controles mostrada na tela "Como jogar" e no menu de pausa.
 ## Se mudar uma tecla em _setup_input(), atualize aqui também.
 const CONTROLS := [

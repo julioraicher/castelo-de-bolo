@@ -4,6 +4,48 @@ Uma entrada por rodada de testes (mais nova em cima). Serve para a próxima
 conversa saber o que mudou sem reler o histórico.
 Entradas até o Ciclo 2.29b (2026-11-14) estão em `docs/changelog-antigo.md`.
 
+## Decisões da revisão (2026-12-04), Diretor de Jogabilidade: 7 regras escolhidas pelo Julio
+Quiz "As próximas ideias do jogo" (pergunta 3: "pode aplicar na main já"). Aplicado o
+recomendado do relatório de 2026-11-19 em cada decisão. **Muda o jogo**, de leve.
+Testes 1706/1706 (18 checagens novas), partida de 5 min, sincronia, rede e interface ok.
+
+**Regras**
+- **Mira não gruda em invisível** (NU-01): a assistência de mira e o alvo sob o cursor
+  ignoram quem está na sombra (Passo da Sombra, a mais de `sombra_visto`) e quem voa na
+  catapulta, como a torreta e os bots já faziam.
+- **Uma regra de "oculto"** (IT-03): `Unit.oculto_para(time, de)` vale para bots, mira e
+  torreta. A torreta agora vê o ninja na sombra **de perto** (até `sombra_visto`, 2 m);
+  antes, encostado nela, ele ficava imune.
+- **Altura padrão** (NU-07/IT-05): golpe, poder de área, armadilha, teia, poça, para-raios,
+  árvore, dohyo e andaime usam `Config.DY_AREA` = 1,8 m (antes 1,2 a 2,0 conforme a
+  peça); explosões e pouso da catapulta `DY_EXPLOSAO` = 2,5; mira e torreta `DY_MIRA` = 4,0.
+  O **Redemoinho** não puxa nem fere mais quem está na muralha ou na ponte acima.
+- **Construir igual em toda peça** (IT-02): torreta e maquininha também pedem o Construtor
+  quase parado (como a casa) e aceleram no modo teste; só o raio muda (tamanho da peça).
+  O **Mutirão** (E do Construtor) agora adianta também a torreta em obra.
+- **Online com 20 min** (NU-04/UI-06): a sala oferece 10, 15 e 20 min; o padrão é o
+  relógio da partida offline (20).
+- **Preso continua usando E e R** (NU-06): decidido; só o comentário da tabela de estados mudou.
+
+**Interface**
+- **Uma cor por medidor** (UI-10): Q azul-claro, Chi roxo, Super dourado, espírito verde,
+  iguais no HUD, no anel da mira, na chama de Chi do chão e no CONTROLES.md
+  (`Estilo.COR_Q/COR_CHI/COR_SUPER/COR_ESPIRITO`). Print:
+  `revisao/decisoes-2026-12-04/01-cores-q-chi-super.jpg` na pasta do projeto.
+
+**Ficou de fora:** segurança do CI (já feita no #92), teste navegador × .exe na mesma
+sala (é um teste seu: abrir sala no .exe e entrar pelo navegador por 5 min), clipes do
+Como jogar fora do download inicial (próxima entrega) e a prancha dos efeitos que
+destoam (prancha antes de mexer, princípio 13).
+
+**O que testar**
+- Samurai inimigo no Passo da Sombra: a mira não "puxa" para ele; de pertinho, a torreta atira.
+- HUD: barra do E roxa, do R dourada, do Q azul-clara; anel do Chi na mira roxo.
+- Construtor na torreta: parado constrói, andando não. Mutirão (E) do lado de uma torreta em obra.
+- Redemoinho embaixo da muralha: quem está lá em cima não é puxado.
+- "Com amigos": a sala abre com 20 min.
+- Modo teste: torreta sobe rápido como as casas.
+
 ## Revisão 3c (2026-11-20), Diretor de Jogabilidade: kit visual arrumado
 Lote 3c do relatório de 2026-11-19 (mexe em arquivos de efeito, papel do Diretor
 Visual: só reorganização, nenhum desenho novo). **Nada muda no jogo; na tela, o

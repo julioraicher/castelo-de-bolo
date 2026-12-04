@@ -207,7 +207,7 @@ func aim_na_tela(tela: Vector2) -> Vector3:
 	var excluir: Array[RID] = []
 	if target is CollisionObject3D:
 		excluir.append((target as CollisionObject3D).get_rid())
-	for i in 6:  # pula aliados no caminho do raio
+	for i in 6:  # pula aliados, quem voa e inimigo invisível no caminho do raio
 		var q := PhysicsRayQueryParameters3D.create(origin, origin + dir * 300.0, Config.LAYER_WORLD | Config.LAYER_UNITS)
 		q.exclude = excluir
 		var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -216,7 +216,8 @@ func aim_na_tela(tela: Vector2) -> Vector3:
 		var col: Object = hit.collider
 		if col is Unit:
 			var u := col as Unit
-			if target is Unit and u.team == (target as Unit).team:
+			if target is Unit and (u.team == (target as Unit).team or u.em_voo \
+					or u.na_sombra_para(target as Unit)):
 				excluir.append(u.get_rid())
 				continue
 			mira_unidade = u

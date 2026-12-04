@@ -102,6 +102,14 @@ var _dessinc_teste := 0
 var _recomecar_teste := false
 var _tempo_original := -1.0
 
+## Durações que a sala oferece (minutos). O padrão é o mesmo relógio da partida
+## offline (game_config `tempo_limite`), para o mesmo modo não durar diferente.
+const TEMPOS := [10, 15, 20]
+
+func tempo_padrao() -> int:
+	var seg := _tempo_original if _tempo_original >= 0.0 else Config.cfg.tempo_limite
+	return int(round(seg / 60.0))
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -169,7 +177,7 @@ func criar_sala(nome: String) -> bool:
 	multiplayer.multiplayer_peer = _rtc
 	online = true
 	anfitriao = true
-	sala = {"jogadores": {}, "tempo": 15, "dificuldade": Settings.difficulty, "semente": 0, "atraso": 3,
+	sala = {"jogadores": {}, "tempo": tempo_padrao(), "dificuldade": Settings.difficulty, "semente": 0, "atraso": 3,
 			"mapa": Settings.mapa, "tema": Settings.theme, "versao": versao()}
 	_adicionar(1, nome)
 	codigo = CodigoSala.novo()
@@ -216,7 +224,7 @@ func hospedar(nome: String, abrir_porta := true) -> bool:
 	multiplayer.multiplayer_peer = _enet
 	online = true
 	anfitriao = true
-	sala = {"jogadores": {}, "tempo": 15, "dificuldade": Settings.difficulty, "semente": 0, "atraso": 3,
+	sala = {"jogadores": {}, "tempo": tempo_padrao(), "dificuldade": Settings.difficulty, "semente": 0, "atraso": 3,
 			"mapa": Settings.mapa, "tema": Settings.theme, "versao": versao()}
 	_adicionar(1, nome)
 	codigos_lan.clear()

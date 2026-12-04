@@ -242,3 +242,12 @@ func _pecas_do_mundo() -> void:
 	_check(Game.no_arco(fr, Vector3(0.2, 0, 2), 2.0, 90.0, 0.8), "arco: alvo na frente acerta")
 	_check(not Game.no_arco(fr, Vector3(0, 0, -2), 2.0, 90.0, 0.8), "arco: alvo atrás não acerta")
 	_check(Game.no_arco(fr, Vector3(0, 0, -0.5), 0.5, 90.0, 0.8), "arco: encostado acerta de qualquer lado")
+
+
+## Decisão do Julio (2026-12-04, NU-04/UI-06): a sala online oferece 10, 15 e 20
+## min, com o mesmo relógio da partida offline como padrão.
+func _tempo_online() -> void:
+	var R = get_node("/root/Rede")
+	_check(R.TEMPOS.has(20) and R.TEMPOS.has(15) and R.TEMPOS.has(10), "online: deveria oferecer 10, 15 e 20 min")
+	_check(R.tempo_padrao() == int(round(cfg.tempo_limite / 60.0)), "online: padrão deveria ser o relógio offline (%d min)" % R.tempo_padrao())
+	_check(R.TEMPOS.has(R.tempo_padrao()), "online: o padrão deveria estar entre as opções")

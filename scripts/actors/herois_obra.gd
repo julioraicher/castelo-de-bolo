@@ -132,7 +132,7 @@ static func _abrir_espaco(u: Unit, a: Andaime, at: Vector3, dir: Vector3) -> voi
 		if not o.alive or o.em_voo:
 			continue
 		var d := o.global_position - at
-		if absf(d.y) > 2.0:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		var frente := d.dot(dir)
 		if absf(d.dot(lado)) > cfg.herois.andaime_larg * 0.5 + 0.5 or absf(frente) > a.meia_prof() + 0.7:

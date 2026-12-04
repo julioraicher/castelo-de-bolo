@@ -296,7 +296,7 @@ func add_progress(frac: float, by: Unit) -> void:
 ## construindo). Parado: quem só passa pelo bairro (indo ao depósito) não
 ## puxa madeira para a casa sem querer.
 func _ritmo_obra() -> float:
-	return _game.ritmo_obra(team, global_position, Config.cfg.raio_obra_bairro, Config.cfg.obra_parado_vel)
+	return _game.ritmo_obra(team, global_position, Config.cfg.raio_obra_bairro)
 
 
 ## Bot Construtor do time parado no tapete i? (Passar por cima não escolhe.)
@@ -345,7 +345,7 @@ func _escolha(delta: float) -> void:
 
 
 func _obra_tick(delta: float) -> void:
-	var rate := _ritmo_obra() * _game.mult_obra()
+	var rate := _ritmo_obra()
 	if rate <= 0.0:
 		falta_madeira = false
 		return
@@ -452,7 +452,7 @@ func _degrau_pad(p: HatPad) -> void:
 
 
 func _obra_nivel(delta: float) -> void:
-	var rate := _ritmo_obra() * _game.mult_obra()
+	var rate := _ritmo_obra()
 	if rate > 0.0:
 		_puxar_t -= delta * rate
 		if _puxar_t <= 0.0 and puxar_madeira_nivel():

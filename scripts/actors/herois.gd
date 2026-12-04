@@ -402,7 +402,7 @@ static func _tick_dohyo(u: Unit) -> void:
 		if not o.alive or o.team == u.team or o.em_voo:
 			continue
 		var d := o.global_position - u._dohyo_pos
-		if absf(d.y) > 2.0:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		var dist := d.length()
@@ -751,7 +751,7 @@ static func _pulso_danca(u: Unit) -> void:
 		if not o.alive or o.em_voo:
 			continue
 		var d := o.global_position - u.global_position
-		if absf(d.y) > 1.8:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		var dist := d.length()
@@ -1123,7 +1123,7 @@ static func _mordida(u: Unit) -> bool:
 		if o.team != u.team and o.na_sombra_para(u):
 			continue
 		var d := o.global_position - u.global_position
-		if absf(d.y) > 1.8:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		var dist := d.length()
@@ -1379,7 +1379,7 @@ static func _inimigos(u: Unit, centro: Vector3, r: float, dir := Vector3.ZERO, g
 		if not o.alive or o.team == u.team or o.em_voo:
 			continue
 		var d := o.global_position - centro
-		if absf(d.y) > 1.8:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		var dist := d.length()

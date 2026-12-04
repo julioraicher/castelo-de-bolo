@@ -40,7 +40,7 @@ func _choque(dano: float, elemento: String) -> int:
 		if not u.alive or u.team == time or u.em_voo:
 			continue
 		var d := u.global_position - global_position
-		if absf(d.y) > 2.0:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		if d.length() > Config.cfg.herois.pararaios_raio:

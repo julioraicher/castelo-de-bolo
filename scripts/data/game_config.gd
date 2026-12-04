@@ -136,7 +136,7 @@ extends Resource
 @export var super_mult_duracao := 1.6
 ## Super "sombra" (Samurai): some por sombra_tempo s, anda sombra_vel × mais
 ## rápido e o primeiro golpe dá sombra_golpe_mult × dano (e encerra a sombra).
-## Bots inimigos só enxergam quem está na sombra a até sombra_visto m.
+## Bots, torreta e mira do jogador inimigos só enxergam quem está na sombra a até sombra_visto m.
 @export var sombra_tempo := 3.5
 @export var sombra_vel := 1.35
 @export var sombra_golpe_mult := 2.5

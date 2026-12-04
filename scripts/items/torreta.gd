@@ -217,10 +217,10 @@ func _alvo() -> Unit:
 	var best: Unit = null
 	var best_d := Config.cfg.torreta_alcance
 	for u in _game.units:
-		if not u.alive or u.team == team or u.em_voo or u.escondido():
+		if not u.alive or u.team == team or u.em_voo or u.oculto_para(team, global_position):
 			continue
 		var d := u.global_position - global_position
-		if absf(d.y) > 4.0:
+		if absf(d.y) > Config.DY_MIRA:
 			continue
 		d.y = 0
 		if d.length() < best_d:

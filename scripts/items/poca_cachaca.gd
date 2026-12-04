@@ -41,7 +41,7 @@ func acesa() -> bool:
 ## `p` está em cima da poça (com folga `extra` m)?
 func cobre(p: Vector3, extra := 0.0) -> bool:
 	var d := p - global_position
-	if absf(d.y) > 1.6:
+	if absf(d.y) > Config.DY_AREA:
 		return false
 	return Vector2(d.x, d.z).length() <= raio + extra
 

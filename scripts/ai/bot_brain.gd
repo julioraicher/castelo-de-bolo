@@ -672,7 +672,7 @@ func _should_use_power() -> bool:
 		"campo_minado":
 			return _count(1 - unit.team, me, 7.0) >= 2 or (role == Role.DEFEND and unit.global_position.distance_to(game.arena.gate_spot[unit.team]) < 6.0)
 		"mutirao":
-			return game.nearest_oficina(unit.team, me, r * 2.0, true) != null
+			return game.obra_mais_perto(unit.team, me, r * 2.0) != null
 		"muralha":
 			# Fé: com aliados e inimigos misturados em volta (ou a máscara perto).
 			var aliados := _count(unit.team, me, r)

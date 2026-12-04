@@ -618,7 +618,8 @@ func parar_reanimar() -> void:
 ## sua lista de timers à mão (golpe, Q, E/R, dash) e estado novo precisava
 ## lembrar de 4 lugares. Estado novo = uma linha em TRAVAS.
 ##   MAOS: golpe, Q e defesa (maos_livres)   Q: só o Q   ER: E e R   DASH: o dash
-## Preso solta E e R de propósito (decisão pendente do Julio, NU-06).
+## Preso solta E e R de propósito: é a válvula de escape da porradaria (decidido
+## pelo Julio em 2026-12-04, NU-06).
 enum Trava { MAOS = 1, Q = 2, ER = 4, DASH = 8 }
 const TRAVAS := {
 	&"_dodge_t": Trava.MAOS,  # no meio do dash
@@ -1203,7 +1204,7 @@ func _attack_hit() -> void:
 				if not other.alive or other.team == team:
 					continue
 				var to := other.global_position - global_position
-				if absf(to.y) > 1.8:  # um em cima da muralha, outro embaixo
+				if absf(to.y) > Config.DY_AREA:  # um em cima da muralha, outro embaixo
 					continue
 				to.y = 0
 				if to.length() > alcance:
@@ -1301,11 +1302,12 @@ func _aim_assist(dir: Vector3) -> Unit:
 	var best: Unit = null
 	var best_ang := deg_to_rad(AIM_ASSIST_DEG)
 	for other in game.units:
-		if not other.alive or other.team == team:
+		# Quem voa ou está invisível na sombra não puxa a mira (como torreta e bots).
+		if not other.alive or other.team == team or other.em_voo or other.na_sombra_para(self):
 			continue
 		var to := other.global_position - global_position
 		# Até a altura da muralha (3,2 m): agora o tiro desce/sobe até o alvo.
-		if absf(to.y) > 4.0:
+		if absf(to.y) > Config.DY_MIRA:
 			continue
 		to.y = 0
 		if to.length() > stats.attack_range * 1.4 or to.length() < 0.5:
@@ -1585,7 +1587,7 @@ func _pisao() -> void:
 		if not other.alive or other.team == team:
 			continue
 		var d := other.global_position - global_position
-		if absf(d.y) > 1.8:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		if d.length() <= stats.skill_radius:
@@ -1613,7 +1615,7 @@ func _varrida() -> void:
 		if not other.alive:
 			continue
 		var d := other.global_position - global_position
-		if absf(d.y) > 1.8:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		var dist := d.length()
@@ -1656,7 +1658,7 @@ func _gancho() -> bool:
 		if not other.alive or other.team == team:
 			continue
 		var to := other.global_position - global_position
-		if absf(to.y) > 1.8:
+		if absf(to.y) > Config.DY_AREA:
 			continue
 		to.y = 0
 		var ao_longo := to.dot(dir)
@@ -2036,7 +2038,7 @@ func _explosao(at: Vector3, dano: float, r: float) -> void:
 		if not u.alive or u.team == team:
 			continue
 		var d := u.global_position - at
-		if absf(d.y) > 2.5:
+		if absf(d.y) > Config.DY_EXPLOSAO:
 			continue
 		d.y = 0
 		if d.length() <= r:
@@ -2164,11 +2166,6 @@ func _facing() -> Vector3:
 ## Escudo erguido de frente para o que vem no sentido `dir` (sem olhar a guarda quebrada).
 func defende_de(dir: Vector3) -> bool:
 	return _blocking and _facing().dot(-dir) > BLOCK_COS
-
-
-## Escondido de quem mira de longe (Passo da Sombra ou disfarce).
-func escondido() -> bool:
-	return _sombra_t > 0.0 or _disfarce_t > 0.0
 
 
 func em_casulo() -> bool:
@@ -2324,10 +2321,18 @@ func add_super(amount: float) -> void:
 
 ## Invisível para os bots inimigos (a mais de sombra_visto m)?
 func na_sombra_para(quem: Unit) -> bool:
-	if _disfarce_t > 0.0 and quem.team != team:
-		return true  # Mujina com o rosto de um deles: os bots não a veem como inimiga
-	return _sombra_t > 0.0 and quem.team != team \
-		and quem.global_position.distance_to(global_position) > Config.cfg.sombra_visto
+	return oculto_para(quem.team, quem.global_position)
+
+
+## Oculto para o time `time` olhando de `de`: uma regra só de "não vejo" para
+## bots, mira do jogador e torreta (decisão do Julio 2026-12-04, IT-03: antes a
+## torreta não via a sombra a nenhuma distância, e encostado nela ficava imune).
+func oculto_para(time: int, de: Vector3) -> bool:
+	if time == team:
+		return false
+	if _disfarce_t > 0.0:
+		return true  # Mujina com o rosto de um deles: não a veem como inimiga
+	return _sombra_t > 0.0 and de.distance_to(global_position) > Config.cfg.sombra_visto
 
 
 func _use_super() -> void:
@@ -2546,7 +2551,7 @@ func _use_power() -> bool:
 				if not other.alive or other.team == team:
 					continue
 				var d := other.global_position - global_position
-				if absf(d.y) > 1.8:
+				if absf(d.y) > Config.DY_AREA:
 					continue
 				d.y = 0
 				if d.length() <= stats.power_radius:
@@ -2625,10 +2630,13 @@ func _use_power() -> bool:
 			# Carpinteiro: adianta a obra mais próxima e acelera os aliados.
 			_play_upper("Cheer", 1.5)
 			Fx.ring(game, global_position, Color(1.0, 0.75, 0.35, 0.9), stats.power_radius)
-			var of := game.nearest_oficina(team, global_position, stats.power_radius * 2.0, true)
-			if of:
-				of.add_progress(stats.power_value, self)
-				FxPoder.mutirao(self, of)
+			var obra := game.obra_mais_perto(team, global_position, stats.power_radius * 2.0)
+			if obra is Oficina:
+				(obra as Oficina).add_progress(stats.power_value, self)
+			elif obra is Torreta:
+				(obra as Torreta).add_progress(stats.power_value)
+			if obra:
+				FxPoder.mutirao(self, obra)
 			for other in game.units:
 				if other.alive and other.team == team and other.global_position.distance_to(global_position) <= stats.power_radius:
 					other.give_boost(1.25, stats.power_duration)
@@ -2714,6 +2722,8 @@ func _tick_buffs(delta: float) -> void:
 			if not other.alive or other.team == team or other.carried_princess:
 				continue
 			var de := global_position - other.global_position
+			if absf(de.y) > Config.DY_AREA:
+				continue
 			de.y = 0
 			var dist := de.length()
 			if dist > 0.9 and dist <= stats.power_radius * Config.cfg.redemoinho_puxa_raio \
@@ -2727,6 +2737,8 @@ func _tick_buffs(delta: float) -> void:
 				if not other.alive or other.team == team:
 					continue
 				var to := other.global_position - global_position
+				if absf(to.y) > Config.DY_AREA:
+					continue
 				to.y = 0
 				if to.length() <= stats.power_radius + 0.4:
 					other.take_damage(stats.power_value * Config.cfg.dano_poder_mult, self, to.normalized() if to.length() > 0.1 else _facing(), 0.8)
@@ -2792,7 +2804,7 @@ func _tick_muralha() -> void:
 		if not other.alive or other.team == team or other.carried_princess:
 			continue
 		var d := other.global_position - _muralha_pos
-		if absf(d.y) > 1.8:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		var dist := d.length()
@@ -2813,7 +2825,7 @@ func _pulso_ciranda() -> void:
 		if not other.alive or other.team == team:
 			continue
 		var d := other.global_position - global_position
-		if absf(d.y) > 1.8:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		var dist := d.length()
