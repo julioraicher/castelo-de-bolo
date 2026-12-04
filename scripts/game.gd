@@ -28,8 +28,6 @@ var madeira := [0, 0]
 ## Aviso grande da escolha de caminho (uma vez, no primeiro bairro visitado).
 var _caminho_avisado := false
 var score := [0, 0]
-var abates_jogador := 0  # HUD (canto superior esquerdo)
-var quedas_jogador := 0
 var player: Unit
 var player_brain: PlayerBrain
 ## Guia do ciclo da madeira (seta/marcador) e minimapa do canto.
@@ -412,15 +410,15 @@ func recarga_rapida(u: Unit) -> bool:
 
 func _on_started() -> void:
 	if arena_chapeus:
-		hud.show_big("ARENA DE CHAPÉUS\nPegue qualquer chapéu com [F]: bases, caminhos e heróis raros.\nO Tambor de Desafio gera um inimigo aleatório na sua frente.", Color(1, 0.9, 0.5), 5.0)
+		hud.aviso("info", "ARENA DE CHAPÉUS\nPegue qualquer chapéu com [F]: bases, caminhos e heróis raros.\nO Tambor de Desafio gera um inimigo aleatório na sua frente.", 5.0)
 		Sfx.start_music()
 		return
 	if sandbox:
-		hud.show_big("MODO TESTE\nMadeira infinita: pegue o chapéu de Construtor e erga as casas do zero.\nQ, E, R e catapulta recarregam rápido. F5 recomeça (para a outra escolha).", Color(1, 0.9, 0.5), 5.0)
+		hud.aviso("info", "MODO TESTE\nMadeira infinita: pegue o chapéu de Construtor e erga as casas do zero.\n[Q], [E], [R] e catapulta recarregam rápido. [F5] recomeça (para a outra escolha).", 5.0)
 		Sfx.start_music()
 		return
 	var inimiga := "vermelha" if time_jogador == Config.TEAM_BLUE else "azul"
-	hud.show_big("Roube a Máscara Oni %s!\nTraga-a para o seu castelo." % inimiga, Color(1, 0.9, 0.5), 3.5)
+	hud.aviso("info", "Roube a Máscara Oni %s!\nTraga-a para o seu castelo." % inimiga, 3.5)
 	Sfx.start_music()
 
 
@@ -642,8 +640,7 @@ func _rules() -> void:
 				u.add_power(Config.cfg.power_per_cake)
 				u.add_super(Config.cfg.super_por_espirito)
 				if u.is_player:
-					hud.show_big("Espírito preso!" if mascara_leve() else "Espírito preso! Máscara mais pesada", Color(1, 0.6, 0.8), 1.2)
-
+					hud.aviso("espirito", "Espírito preso!" if mascara_leve() else "Espírito preso! Máscara mais pesada", 1.2)
 		# Pegar bolo (bots atacantes ignoram bolo para não se distraírem).
 		var bot := u.brain as BotBrain
 		var takes_cake := bot == null \
@@ -708,7 +705,7 @@ func _rules() -> void:
 					"de caminho ou herói raro" if tambor.heroi else "de classe base", vivos, ModoTeste.ARENA_INIMIGOS_MAX]
 			if wants_interact:
 				if vivos >= ModoTeste.ARENA_INIMIGOS_MAX:
-					hud.show_big("Arena cheia: derrube um inimigo primeiro", Color(1, 0.6, 0.55), 1.5)
+					hud.aviso("ruim", "Arena cheia: derrube um inimigo primeiro", 1.5)
 				else:
 					modo_teste.gerar_inimigo_arena(tambor.heroi)
 
@@ -826,9 +823,9 @@ func _dica_casa() -> String:
 					return ""
 				if aperta:
 					if inimigo_perto(player, ESCOLHA_BRIGA_R):
-						hud.show_big("Saia da briga para escolher o caminho", Color(1, 0.6, 0.55), 1.4)
+						hud.aviso("ruim", "Saia da briga para escolher o caminho", 1.4)
 					elif madeira[player.team] <= 0:
-						hud.show_big("Falta madeira no depósito para começar a casa", Color(1, 0.6, 0.55), 1.4)
+						hud.aviso("ruim", "Falta madeira no depósito para começar a casa", 1.4)
 					else:
 						hud.abrir_escolha(of, _confirmar_escolha.bind(of))
 						return ""
@@ -851,9 +848,9 @@ func _dica_casa() -> String:
 						return ""
 					if aperta:
 						if inimigo_perto(player, ESCOLHA_BRIGA_R):
-							hud.show_big("Saia da briga para escolher o herói", Color(1, 0.6, 0.55), 1.4)
+							hud.aviso("ruim", "Saia da briga para escolher o herói", 1.4)
 						elif not gastar_madeira_possivel(player.team, 1):
-							hud.show_big("Falta madeira no depósito para começar o pavilhão", Color(1, 0.6, 0.55), 1.4)
+							hud.aviso("ruim", "Falta madeira no depósito para começar o pavilhão", 1.4)
 						else:
 							hud.abrir_escolha(of, _confirmar_heroi.bind(of), true)
 							return ""
@@ -879,9 +876,7 @@ func _confirmar_escolha(i: int, of: Oficina) -> void:
 	if not is_instance_valid(of) or not of.pede_escolha():
 		return
 	if not of.escolher(i):
-		hud.show_big("Falta madeira no depósito para começar a casa", Color(1, 0.6, 0.55), 1.4)
-
-
+		hud.aviso("ruim", "Falta madeira no depósito para começar a casa", 1.4)
 ## Painel dos heróis (Nv6): o jogador clicou num herói.
 func _confirmar_heroi(i: int, of: Oficina) -> void:
 	if online:
@@ -890,9 +885,7 @@ func _confirmar_heroi(i: int, of: Oficina) -> void:
 	if not is_instance_valid(of) or not of.pede_heroi():
 		return
 	if not of.escolher_heroi(i):
-		hud.show_big("Falta madeira no depósito para começar o pavilhão", Color(1, 0.6, 0.55), 1.4)
-
-
+		hud.aviso("ruim", "Falta madeira no depósito para começar o pavilhão", 1.4)
 func gastar_madeira_possivel(team: int, n: int) -> bool:
 	return sandbox or madeira[team] >= n
 
@@ -931,7 +924,7 @@ func _score_point(u: Unit) -> void:
 	Fx.burst(self, arena.princess_spot[u.team] + Vector3(0, 2, 0), Config.team_color(u.team).lightened(0.4), 40, 12.0)
 	FxPoder.coluna_captura(self, arena.princess_spot[u.team], Config.team_color(u.team))
 	Sfx.play("captura", arena.princess_spot[u.team], 0.0, 1.0, 4.0)
-	hud.show_big("PONTO DO %s!" % Config.TEAM_NAMES[u.team].to_upper(), Config.team_color(u.team).lightened(0.4))
+	hud.show_big("PONTO DO %s!" % Config.TEAM_NAMES[u.team].to_upper(), Estilo.cor_time(u.team))
 	# Arena de chapéus: ponto não encerra nada (é um campo de testes sem fim).
 	if not arena_chapeus and (score[u.team] >= Config.cfg.score_to_win or morte_subita >= 0.0):
 		encerrar(u.team)
@@ -1034,7 +1027,7 @@ func abrir_hora_do_caos() -> void:
 	_cake_t = minf(_cake_t, 0.5)
 	_log("hora do caos (t=%.0fs)" % tempo_partida)
 	if hud:
-		hud.show_big("HORA DO CAOS!\nChi e espíritos em dobro", Estilo.PERIGO, 2.6)
+		hud.aviso("perigo", "HORA DO CAOS!\nChi e espíritos em dobro", 2.6)
 	Sfx.play_ui("alarm")
 	Sfx.musica_nivel(1)
 	if camera:
@@ -1059,7 +1052,7 @@ func abrir_ultimo_minuto() -> void:
 		p.zerar_peso()
 	_log("ultimo minuto: mascaras leves (t=%.0fs)" % tempo_partida)
 	if hud:
-		hud.show_big("ÚLTIMO MINUTO!\nAs máscaras ficaram leves", Estilo.OURO, 2.6)
+		hud.aviso("destaque", "ÚLTIMO MINUTO!\nAs máscaras ficaram leves", 2.6)
 	Sfx.play_ui("alarm")
 
 
@@ -1085,7 +1078,7 @@ func _relogio(delta: float) -> void:
 			prorrogacao = 0.0
 			_log("prorrogacao (t=%.0fs)" % tempo_partida)
 			if hud:
-				hud.show_big("PRORROGAÇÃO!\nAté a máscara voltar ao castelo", Estilo.OURO, 2.6)
+				hud.aviso("destaque", "PRORROGAÇÃO!\nAté a máscara voltar ao castelo", 2.6)
 			Sfx.play_ui("alarm")
 			return
 		_fim_por_tempo()
@@ -1108,7 +1101,7 @@ func _tique(resta: float) -> void:
 func _fim_por_tempo() -> void:
 	if score[0] != score[1]:
 		if hud:
-			hud.show_big("TEMPO!", Estilo.OURO, 2.4)
+			hud.aviso("destaque", "TEMPO!", 2.4)
 		encerrar(0 if score[0] > score[1] else 1)
 	elif morte_subita < 0.0 and Config.cfg.morte_subita_tempo > 0.0:
 		abrir_morte_subita()
@@ -1129,7 +1122,7 @@ func abrir_morte_subita() -> void:
 		p.zerar_peso()
 	_log("morte subita (t=%.0fs)" % tempo_partida)
 	if hud:
-		hud.show_big("MORTE SÚBITA!\nO primeiro ponto vence", Estilo.PERIGO, 3.2)
+		hud.aviso("perigo", "MORTE SÚBITA!\nO primeiro ponto vence", 3.2)
 	Sfx.play_ui("alarm")
 	Sfx.musica_nivel(2)
 	if camera:
@@ -1165,7 +1158,7 @@ func _fim_no_placar() -> void:
 	decidido_no_placar = v >= 0
 	_log("desempate no placar: %d x %d" % [a, b])
 	if hud:
-		hud.show_big("TEMPO! EMPATE" if v < 0 else "TEMPO!\n%s vence nos pontos" % Config.TEAM_NAMES[v], Estilo.OURO, 2.6)
+		hud.aviso("destaque", "TEMPO! EMPATE" if v < 0 else "TEMPO!\n%s vence nos pontos" % Config.TEAM_NAMES[v], 2.6)
 	encerrar(v)
 
 
@@ -1358,9 +1351,7 @@ func entregar_tora(u: Unit) -> void:
 	Sfx.play("pickup", u.global_position, 0.05)
 	Fx.burst(self, pilhas[u.team].global_position + Vector3(0, 1.0, 0), Color(0.9, 0.7, 0.4), 8, 3.0)
 	if u.is_player:
-		hud.show_big("+1 madeira  ·  depósito: %d" % madeira[u.team], Color(1, 0.8, 0.5), 0.9)
-
-
+		hud.aviso("info", "+1 madeira  ·  depósito: %d" % madeira[u.team], 0.9)
 ## Tira n do estoque do time. Sem estoque suficiente, não tira nada.
 func gastar_madeira(team: int, n: int) -> bool:
 	if sandbox:
@@ -1645,36 +1636,28 @@ func on_heroi_escolhido(of: Oficina) -> void:
 	if hud == null or player == null or _montando_sandbox:
 		return
 	if of.team == player.team:
-		hud.show_big("Herói escolhido: %s!\nO pavilhão sobe com %d madeiras" % [h.display_name, Config.cfg.heroi_custo], Estilo.OURO_CLARO, 2.6)
+		hud.aviso("bom", "Herói escolhido: %s!\nO pavilhão sobe com %d madeiras" % [h.display_name, Config.cfg.heroi_custo], 2.6)
 	else:
-		hud.show_big("O inimigo chamou o herói %s" % h.display_name, Color(1, 0.6, 0.55), 1.8)
-
-
+		hud.aviso("ruim", "O inimigo chamou o herói %s" % h.display_name, 1.8)
 func on_heroi_pronto(of: Oficina) -> void:
 	var h := of.heroi_cls()
 	_log("heroi pronto %s: %s (t=%.0fs)" % [Config.TEAM_NAMES[of.team], h.display_name, _time])
 	if hud == null or player == null or _montando_sandbox:
 		return
 	if of.team == player.team:
-		hud.show_big("%s chegou ao pavilhão!\nUm chapéu só: quem pegar vira o herói" % h.display_name, Estilo.OURO_CLARO, 2.8)
+		hud.aviso("bom", "%s chegou ao pavilhão!\nUm chapéu só: quem pegar vira o herói" % h.display_name, 2.8)
 	else:
-		hud.show_big("O inimigo tem um herói: %s" % h.display_name, Color(1, 0.6, 0.55), 1.8)
-
-
+		hud.aviso("ruim", "O inimigo tem um herói: %s" % h.display_name, 1.8)
 ## Nv5 com madeira para o herói: o quintal acende (aviso uma vez por bairro).
 func on_heroi_disponivel(of: Oficina) -> void:
 	if hud and player and of.team == player.team and not _montando_sandbox:
-		hud.show_big("Herói raro disponível no bairro de %s\nUm Construtor sobe o nível 6" % of.base.display_name, Estilo.OURO_CLARO, 2.4)
-
-
+		hud.aviso("bom", "Herói raro disponível no bairro de %s\nUm Construtor sobe o nível 6" % of.base.display_name, 2.4)
 ## Alguém do time vestiu o herói (Game._rules, ao pegar o chapéu).
 func on_heroi_vestido(u: Unit, cls: ClassStats) -> void:
 	_log("heroi vestido %s: %s (t=%.0fs)" % [Config.TEAM_NAMES[u.team], cls.display_name, _time])
 	if hud and player and u.team == player.team and not _montando_sandbox:
 		var quem := "Você é" if u == player else "%s entrou na briga:" % ("Um aliado")
-		hud.show_big("%s %s!" % [quem, cls.display_name], Estilo.OURO_CLARO, 2.0)
-
-
+		hud.aviso("bom", "%s %s!" % [quem, cls.display_name], 2.0)
 ## Bots esperam o jogador pegar o chapéu do herói nos primeiros s no altar.
 func heroi_reservado(pad: HatPad, quem: Unit) -> bool:
 	return pad.raro and quem != null and not quem.humano and time_tem_humano(pad.team) \
@@ -1692,9 +1675,7 @@ func on_caminho_escolhido(of: Oficina) -> void:
 		hud.show_big("Caminho escolhido: %s!\n%s fica selado até o fim" % [cls.display_name, outro.display_name],
 			cls.hat_color.lightened(0.3), 2.6)
 	elif Config.cfg.caminho_aviso_inimigo:
-		hud.show_big("O inimigo escolheu %s (%s)" % [cls.display_name, of.base.display_name], Color(1, 0.6, 0.55), 1.8)
-
-
+		hud.aviso("ruim", "O inimigo escolheu %s (%s)" % [cls.display_name, of.base.display_name], 1.8)
 func on_mago_nivel(of: Oficina) -> void:
 	for u in units:
 		if u.team == of.team and u.stats and u.stats.classe_base == of.base.id:
@@ -1708,9 +1689,7 @@ func on_mago_nivel(of: Oficina) -> void:
 				extra = "\nPróximo: o herói raro do nível 6"
 			hud.show_big("%s: nível %d/%d!%s" % [nome, of.nivel, Config.cfg.mago_nivel_max + (1 if not of.herois().is_empty() else 0), extra], of.cor_nivel(), 2.2)
 		else:
-			hud.show_big("O inimigo subiu %s para o nível %d" % [nome, of.nivel], Color(1, 0.6, 0.55), 1.6)
-
-
+			hud.aviso("ruim", "O inimigo subiu %s para o nível %d" % [nome, of.nivel], 1.6)
 ## Nível visual de um soldado dessa classe: o nível da casa do caminho (2 a
 ## mago_nivel_max; o máximo mostra tudo, 5 caudas na Kitsune). Classe evoluída
 ## sem casa pronta = 2; classe do pátio = 1.
@@ -1784,9 +1763,7 @@ func on_oficina_pronta(of: Oficina) -> void:
 	if of.team == player.team:
 		hud.show_big("Casa pronta: %s!\n%s e %s no nível 3" % [of.opcao().display_name, of.base.display_name, of.opcao().display_name], of.opcao().hat_color.lightened(0.3), 2.4)
 	else:
-		hud.show_big("O inimigo liberou %s" % of.opcao().display_name, Color(1, 0.6, 0.55), 1.6)
-
-
+		hud.aviso("ruim", "O inimigo liberou %s" % of.opcao().display_name, 1.6)
 ## Chapéu com estoque mais perto. Para bots (quem != null), o de Construtor
 ## só vale enquanto o time tem menos de bots_construtores_max bots lenhadores.
 func nearest_free_hat(team: int, from: Vector3, quem: Unit = null) -> HatPad:
@@ -1893,11 +1870,7 @@ func _on_unit_died(u: Unit, killer: Unit) -> void:
 	if placar.ultimo_degrau >= 2 and killer and killer.team != u.team:
 		_multikill(killer, placar.ultimo_degrau, placar.ultimo_bonus)
 	if u == player:
-		quedas_jogador += 1
-	elif killer == player and u.team != player.team:
-		abates_jogador += 1
-	if u == player:
-		hud.show_big("Você caiu!" if reanimar.pode_reanimar(u) else "Você caiu! Voltando como recruta...", Color(1, 0.6, 0.6), 1.8)
+		hud.aviso("ruim", "Você caiu!" if reanimar.pode_reanimar(u) else "Você caiu! Voltando como recruta...", 1.8)
 	elif killer == player:
 		# Abate do jogador: o espírito sobe, a tela dá um tranco e o tempo engasga.
 		Fx.burst(self, u.global_position + Vector3(0, 1, 0), Color(1, 0.9, 0.3), 16, 7.0)
@@ -1970,10 +1943,10 @@ func _on_princess_changed(p: Princess) -> void:
 	var ours := p.team == player.team
 	if p.state == Princess.State.CARRIED:
 		if ours:
-			hud.show_big("Sua máscara foi roubada!", Color(1, 0.45, 0.45), 2.0)
+			hud.aviso("perigo", "Sua máscara foi roubada!", 2.0)
 			Sfx.play_ui("alarm")
 		elif p.carrier != player:
-			hud.show_big("Um aliado pegou a máscara inimiga!", Color(0.6, 0.85, 1.0), 1.6)
+			hud.show_big("Um aliado pegou a máscara inimiga!", Estilo.cor_time(player.team), 1.6)
 
 
 
@@ -2105,7 +2078,7 @@ func _acao_painel(u: Unit, c: Comando) -> void:
 	elif c.acao == Comando.Acao.HEROI and of.pede_heroi():
 		ok = of.escolher_heroi(c.acao_b)
 	if not ok and u == player:
-		hud.show_big("Falta madeira no depósito", Color(1, 0.6, 0.55), 1.4)
+		hud.aviso("ruim", "Falta madeira no depósito", 1.4)
 	if u == player and hud.escolha_aberta() == of:
 		hud.fechar_escolha()
 
@@ -2159,11 +2132,11 @@ func trocar_time(rb: RedeBrain) -> void:
 		camera.snap()
 		if hud:
 			hud.fechar_escolha()
-			hud.show_big("Agora você é do time %s!" % Config.TEAM_NAMES[novo.team], Config.team_color(novo.team).lightened(0.4), 2.0)
+			hud.show_big("Agora você é do time %s!" % Config.TEAM_NAMES[novo.team], Estilo.cor_time(novo.team), 2.0)
 	else:
 		novo.set_nome_tag(rb.nome)
 		if hud:
-			hud.show_big("%s foi para o time %s" % [rb.nome, Config.TEAM_NAMES[novo.team]], Config.team_color(novo.team).lightened(0.4), 1.6)
+			hud.show_big("%s foi para o time %s" % [rb.nome, Config.TEAM_NAMES[novo.team]], Estilo.cor_time(novo.team), 1.6)
 
 
 ## Alguém caiu da partida: o boneco dele vira bot (no mesmo quadro em todos).
@@ -2187,7 +2160,7 @@ func humano_saiu(peer: int) -> void:
 	placar.renomear(u, "", false)
 	caidos.append(rb.nome)
 	if hud:
-		hud.show_big("%s caiu da partida\num bot joga no lugar" % rb.nome, Color(1, 0.75, 0.45), 4.0)
+		hud.aviso("info", "%s caiu da partida\num bot joga no lugar" % rb.nome, 4.0)
 		hud.dica_rede(dica_fim())
 
 

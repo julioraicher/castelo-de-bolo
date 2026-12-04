@@ -11,9 +11,9 @@ extends RefCounted
 ## Fontes livres (OFL) em assets/fonts:
 ##   Lilita One   (TITULO = NUMERO = LETREIRO): títulos, avisos, números,
 ##                botões, letreiros 3D. Sempre com contorno grosso de TINTA.
-##   Nunito Black (CORPO = FORTE): texto, dicas, menus, tutorial.
-## Os nomes antigos (TITULO, FORTE, NUMERO, CORPO) continuam valendo, para não
-## quebrar quem já usa; FORTE e CORPO agora são a mesma fonte.
+##   Nunito Black (CORPO): texto, dicas, menus, tutorial.
+## TITULO, NUMERO e CORPO são os nomes por uso (revisão 3d tirou os apelidos
+## FORTE, CIANO e MAGENTA, que enganavam).
 ## Escala de tamanhos (px na tela-base 1600x900): use as constantes T_*.
 ## Nada abaixo de T_MIN: no navegador em tela pequena some.
 
@@ -22,7 +22,6 @@ const NUNITO := preload("res://assets/fonts/Nunito-Black.ttf")
 const TITULO := LILITA
 const NUMERO := LILITA
 const LETREIRO := LILITA  # Label3D no mundo
-const FORTE := NUNITO
 const CORPO := NUNITO
 
 
@@ -33,9 +32,16 @@ static func _static_init() -> void:
 	if f.fallbacks.is_empty():
 		f.fallbacks = [NUNITO]
 
-const T_GRANDE := 28    # nome da classe, placar secundário
+# Escala única de letra (revisão 3d, UI-12): nada de número solto nem T_x ± n
+# na interface (o teste de regras procura). Tela-base 1600x900.
+const T_TITULO := 56    # título de tela, número do placar, multikill
+const T_AVISO := 50     # aviso grande do meio-alto da tela
+const T_BOTAO := 30     # botões grandes do menu (JOGAR, Continuar)
+const T_GRANDE := 28    # nome da classe, placar secundário, VS
+const T_SUBTITULO := 24 # subtítulo espaçado, título de cartão
 const T_MEDIO := 22     # botões, dicas, cabeçalhos de cartão
 const T_TEXTO := 20     # texto corrido
+const T_APOIO := 19     # teclas desenhadas, rótulos em destaque
 const T_PEQUENO := 17   # rótulos de apoio
 const T_MIN := 15
 
@@ -59,14 +65,12 @@ const COR_Q := Color(0.62, 0.89, 1.0)
 const COR_CHI := Color(0.78, 0.5, 1.0)
 const COR_SUPER := OURO
 const COR_ESPIRITO := FANTASMA
+# Aviso grande por tipo (revisão 3d, UI-15): hud.aviso(tipo, texto).
+const AVISO_RUIM := Color(1.0, 0.6, 0.55)   # não pode, falta, perdeu
+const AVISO_INFO := Color(1.0, 0.9, 0.6)    # explicação, regra, poder
 const PAINEL := Color(LACA, 0.93)
-# Nomes antigos, apontando para a paleta nova.
-const CIANO := AZUL
-const PERIGO := VERMELHO
-const MAGENTA := AZUL
+const PERIGO := VERMELHO  # perigo e aviso grave (mesmo vermelho do time)
 
-## Inclinação dos painéis e botões (0 = reto).
-const INCLINA := Vector2(0.0, 0.0)
 ## Raio dos cantos de placas e botões.
 const RAIO := 10
 ## Queda da sombra sólida (px): a placa parece uma peça física apoiada.
@@ -94,6 +98,58 @@ static func rotulo(text: String, size: int, color := TEXTO, fonte: Font = CORPO,
 	l.label_settings = ajustes(size, color, fonte, contorno)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+## Texto corrido de menu e cartão (revisão 3d, UI-13: era copiado em menus e
+## lobby). Teclas escritas "[F]" saem com a tecla de quem joga (Config.teclas).
+static func texto(t: String, size := T_TEXTO, color := TEXTO, quebra := true, largura_min := 0.0) -> Label:
+	var l := Label.new()
+	l.text = Config.teclas(t)
+	if quebra:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if largura_min > 0.0:
+			l.custom_minimum_size = Vector2(largura_min, 0)
+	l.label_settings = ajustes(size, color, CORPO, 2)  # sobre placa: contorno fino
+	l.label_settings.shadow_color = Color(0, 0, 0, 0)
+	return l
+
+
+## Cartão (revisão 3d, UI-13: eram cinco receitas): placa clara, ícone e título
+## em cima, texto corrido embaixo. Mais conteúdo: cartao(...).get_child(0) é a
+## coluna (VBoxContainer). `borda` = Color(0,0,0,0) usa o ouro da casa.
+static func cartao(titulo: String, cor: Color, corpo := "", icone := "", borda := Color(0, 0, 0, 0)) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", placa(LACA_CLARA, Color(OURO, 0.6) if borda.a == 0.0 else borda, 8))
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	p.add_child(v)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	if icone != "":
+		h.add_child(Icone.novo(icone, cor, 28))
+	# O título quebra linha: "NINJA DE SHURIKEN: ARQUEIRO YUMI OU KUSARIGAMA"
+	# empurrava o cartão para fora da moldura.
+	var tt := rotulo(titulo.to_upper(), T_MEDIO, cor, NUMERO)
+	tt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tt.custom_minimum_size = Vector2(200, 0)
+	h.add_child(tt)
+	v.add_child(h)
+	if corpo != "":
+		v.add_child(texto(corpo, T_PEQUENO, TEXTO, true, 240.0))
+	return p
+
+
+## Caixa simples (moldura sem a sombra da placa): fundo, borda e raio.
+static func caixa(fundo: Color, borda := Color(0, 0, 0, 0), raio := RAIO, margem := 14, espessura := 2) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fundo
+	sb.border_color = borda
+	sb.set_border_width_all(espessura if borda.a > 0.0 else 0)
+	sb.set_corner_radius_all(raio)
+	sb.set_content_margin_all(margem)
+	return sb
 
 
 static func ajustes(size: int, color := TEXTO, fonte: Font = CORPO, contorno := -1) -> LabelSettings:
@@ -167,14 +223,6 @@ static func placa(fundo := PAINEL, borda := OURO, raio := RAIO) -> StyleBoxFlat:
 	sb.content_margin_right = 14
 	sb.content_margin_top = 8
 	sb.content_margin_bottom = 8
-	return sb
-
-
-## Compatibilidade: painel(borda, inclinado, fundo, raio) vira uma placa.
-static func painel(borda: Color, inclinado := false, fundo := PAINEL, raio := 4) -> StyleBoxFlat:
-	var sb := placa(fundo, borda, maxi(raio, RAIO))
-	if inclinado:
-		sb.skew = INCLINA
 	return sb
 
 
@@ -287,11 +335,9 @@ static func barra(color: Color, tamanho: Vector2) -> ProgressBar:
 	bg.border_color = Color(OURO_ESCURO, 0.55)
 	bg.set_border_width_all(1)
 	bg.set_corner_radius_all(r)
-	bg.skew = INCLINA
 	var fg := StyleBoxFlat.new()
 	fg.bg_color = color
 	fg.set_corner_radius_all(r)
-	fg.skew = INCLINA
 	fg.border_color = Color(1, 1, 1, 0.3)  # fio claro em cima: volume
 	fg.border_width_top = 2 if tamanho.y >= 12 else 0
 	b.add_theme_stylebox_override("background", bg)
@@ -304,6 +350,19 @@ static func cor_barra(b: ProgressBar, color: Color) -> void:
 	if fg.bg_color == color:
 		return  # mudar o StyleBox redesenha a barra: só quando a cor muda
 	fg.bg_color = color
+
+
+## Número na tela (revisão 3d, UI-18): vírgula decimal e sem ",0" sobrando.
+static func num(v: float, casas := 1) -> String:
+	var t := String.num(v, casas).replace(".", ",")
+	if "," in t:
+		t = t.rstrip("0").trim_suffix(",")
+	return t
+
+
+## Segundos na tela: "2,5 s" (espaço antes da unidade).
+static func seg(t: float, casas := 1) -> String:
+	return "%s s" % num(t, casas)
 
 
 ## Cor do time na interface (azul/vermelho da paleta, não a do modelo 3D).
@@ -321,7 +380,7 @@ static func cor_time(team: int) -> Color:
 ##   solto (sem interpolação de física: animado por tween).
 static func letreiro_3d(texto: String, tam: int, o := {}) -> Label3D:
 	var l := Label3D.new()
-	l.text = texto
+	l.text = Config.teclas(texto)
 	l.font = o.get("fonte", LETREIRO)
 	l.font_size = tam
 	l.pixel_size = o.get("pixel", 0.011)

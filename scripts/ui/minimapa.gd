@@ -30,7 +30,7 @@ func setup(p_game: Game) -> void:
 	custom_minimum_size = Vector2(LARGURA, _altura + 22.0)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fundo = Estilo.painel(Estilo.OURO, false, Color(0.04, 0.045, 0.04, 0.78))
+	_fundo = Estilo.placa(Color(0.04, 0.045, 0.04, 0.78), Estilo.OURO, Estilo.RAIO)
 
 
 func _process(delta: float) -> void:
@@ -67,7 +67,7 @@ func _draw() -> void:
 
 	# Castelos: muralha na cor do time (o seu mais forte).
 	for team in 2:
-		var cor_t := Config.team_color(team)
+		var cor_t := Estilo.cor_time(team)
 		if m.wall_arc_radius > 0.0:  # ferradura: arco grosso na cor do time
 			for run: Array in arena.wall_arc_runs():
 				var pts := PackedVector2Array()
@@ -80,7 +80,7 @@ func _draw() -> void:
 		var a := _p(arena.to_world(team, m.wall_back, -m.wall_half_width))
 		var b := _p(arena.to_world(team, m.wall_front, m.wall_half_width))
 		var r := Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
-		var cor := Config.team_color(team)
+		var cor := Estilo.cor_time(team)
 		draw_rect(r, Color(cor, 0.22 if team == me.team else 0.14))
 		draw_rect(r, Color(cor, 0.9 if team == me.team else 0.55), false, 2.0)
 
@@ -137,7 +137,7 @@ func _draw() -> void:
 			lado += 5.0 * pulso
 			draw_circle(c, lado * 0.75, Color(Estilo.OURO, 0.25 + 0.25 * pulso))
 		draw_circle(c, lado * 0.55, Color(0.1, 0.07, 0.04, 0.85))
-		draw_arc(c, lado * 0.55, 0, TAU, 20, Config.team_color(team), 1.5)
+		draw_arc(c, lado * 0.55, 0, TAU, 20, Estilo.cor_time(team), 1.5)
 		draw_texture_rect(ICONE_TORA, Rect2(c - Vector2(lado, lado) * 0.4, Vector2(lado, lado) * 0.8), false)
 
 	# Máscaras (objetivo): losango dourado, contorno na cor do dono.
@@ -147,12 +147,12 @@ func _draw() -> void:
 		var pts := PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(0, s), c + Vector2(-s, 0)])
 		draw_colored_polygon(pts, Estilo.OURO)
 		pts.append(pts[0])
-		draw_polyline(pts, Config.team_color(pr.team).darkened(0.3), 1.5)
+		draw_polyline(pts, Estilo.cor_time(pr.team).darkened(0.3), 1.5)
 
 	# Onde a catapulta vai te jogar: alvo na cor do time, pulsando.
 	if game.catapulta_alvo != Vector3.INF:
 		var c := _p(game.catapulta_alvo)
-		var ct := Config.team_color(me.team)
+		var ct := Estilo.cor_time(me.team)
 		draw_circle(c, 5.0 + 2.0 * pulso, Color(ct, 0.35))
 		draw_arc(c, 5.0 + 2.0 * pulso, 0, TAU, 20, ct.lightened(0.4), 1.5)
 		draw_line(c + Vector2(-8, 0), c + Vector2(8, 0), ct.lightened(0.4), 1.0)
@@ -165,11 +165,11 @@ func _draw() -> void:
 	# Seu time (sem inimigos) e você por cima: seta branca para onde mira.
 	for u in game.units:
 		if u.alive and u.team == me.team and u != me:
-			draw_circle(_p(u.global_position), 2.4, Config.team_color(u.team).lightened(0.35))
+			draw_circle(_p(u.global_position), 2.4, Estilo.cor_time(u.team).lightened(0.35))
 		elif u.team == me.team and u != me and game.reanimar and game.reanimar.pode_reanimar(u):
 			# Aliado caído que ainda dá para reanimar: cruz na cor do time.
 			var cc := _p(u.global_position)
-			var ct := Config.team_color(u.team).lightened(0.35)
+			var ct := Estilo.cor_time(u.team).lightened(0.35)
 			draw_line(cc + Vector2(-3.5, 0), cc + Vector2(3.5, 0), ct, 2.0)
 			draw_line(cc + Vector2(0, -3.5), cc + Vector2(0, 3.5), ct, 2.0)
 	if me.alive:

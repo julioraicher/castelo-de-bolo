@@ -192,9 +192,7 @@ func comecar(u: Unit, c: Unit) -> void:
 	u.comecar_reanimar()
 	Sfx.play("reanimar_arrasto" if not u.eh_mago() else "luz", u.global_position, 0.08)
 	if c == game.player:
-		game.hud.show_big("%s está te reanimando!" % _nome(u), Color(1.0, 0.85, 0.45), 1.2)
-
-
+		game.hud.aviso("info", "%s está te reanimando!" % _nome(u), 1.2)
 func parar(u: Unit) -> void:
 	if u.reanimando and is_instance_valid(u.reanimando) and u.reanimando.reanimador == u:
 		u.reanimando.reanimador = null
@@ -235,7 +233,7 @@ func levantar(c: Unit, quem: Unit) -> void:
 	if quem == game.player:
 		Fx.letreiro(game, c.global_position + Vector3(0, 1.0, 0), "REANIMOU +%d" % int(cfg.pts_reanimar), Color(1.0, 0.85, 0.45))
 	if c == game.player:
-		game.hud.show_big("De pé de novo! (%s)" % c.stats.display_name, Color(1.0, 0.85, 0.45), 1.4)
+		game.hud.aviso("info", "De pé de novo! (%s)" % c.stats.display_name, 1.4)
 		game.camera.add_trauma(0.15)
 
 
@@ -264,7 +262,7 @@ func _tick_jogador_caido(delta: float) -> void:
 		if _desistir_t >= DESISTIR_T:
 			_desistir_t = 0.0
 			desistir(p)
-			game.hud.show_big("Desistiu: renascendo no castelo", Color(0.85, 0.82, 0.8), 1.0)
+			game.hud.aviso("neutro", "Desistiu: renascendo no castelo", 1.0)
 	else:
 		_desistir_t = 0.0
 	var total: float = _espera_total.get(p, 1.0)
@@ -407,6 +405,6 @@ func _tick_desistir_online(delta: float) -> void:
 			_desistindo.erase(u)
 			desistir(u)
 			if u == game.player and game.hud:
-				game.hud.show_big("Desistiu: renascendo no castelo", Color(0.85, 0.82, 0.8), 1.0)
+				game.hud.aviso("neutro", "Desistiu: renascendo no castelo", 1.0)
 		else:
 			_desistindo[u] = t

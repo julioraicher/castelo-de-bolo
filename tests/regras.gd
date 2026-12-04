@@ -77,6 +77,7 @@ const ORDEM := [
 	["dados", "_sons_proprios"],
 	["partida", "_relogio"],
 	["sistema", "_tempo_online"],
+	["sistema", "_interface_3d"],
 ]
 
 

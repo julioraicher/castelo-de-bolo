@@ -15,9 +15,10 @@ extends CanvasLayer
 
 const TAM_BASE := 48.0     # px da ponta antes da escala
 const ESCALA := 1.25
+# Ouro e tinta do Estilo (revisão 3d, UI-14); a defesa tem azul próprio.
 const HEX_DEFESA := Color(0.31, 0.61, 1.0)
-const OURO := Color(1.0, 0.85, 0.54)
-const CONTORNO := Color(0.16, 0.08, 0.03, 0.9)
+const OURO := Estilo.OURO_CLARO
+const CONTORNO := Color(Estilo.TINTA, 0.9)
 ## Poder E com centro no cursor: multiplicador do alcance (igual ao unit.gd).
 const PODER_NO_PONTO := {"chuva_de_flechas": 1.4, "selo": 1.0, "coluna_fogo": 1.0}
 ## Poder E em volta do próprio corpo.
@@ -111,7 +112,7 @@ func evento(acao: String, ok: bool) -> void:
 			_estouro(p, 10, OURO, 120.0, 260.0, 0.15, 0.35, f)
 			_add({"k": "anel", "x": p, "c": OURO, "r": 8.0 * f, "cresce": 2.2, "vida": 0.25, "w": 2.5})
 		"q":
-			var c := Color(0.62, 0.89, 1.0)
+			var c := Estilo.COR_Q
 			_add({"k": "anel", "x": p, "c": c, "r": 6.0 * f, "cresce": 3.5, "vida": 0.3, "w": 3.0})
 			_estouro(p, 8, c, 150.0, 240.0, 0.15, 0.3, f)
 		"e":
@@ -146,9 +147,9 @@ func _process(delta: float) -> void:
 	# Ponta: travada num inimigo? fora do alcance?
 	var inimigo := _inimigo_sob_cursor(f)
 	var fora := _fora_do_alcance(u)
-	var cor := Config.team_color(u.team)
+	var cor := Estilo.cor_time(u.team)
 	if inimigo:
-		cor = Config.team_color(inimigo.team)
+		cor = Estilo.cor_time(inimigo.team)
 	_por_cursor(cor, inimigo != null, fora and not inimigo)
 	_marcas_no_chao(u)
 	_tela.queue_redraw()

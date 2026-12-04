@@ -793,9 +793,7 @@ func add_power(amount: float) -> void:
 	_power_idle = 0.0
 	if is_player and not was_ready and power >= POWER_MAX and stats.power != "nenhum":
 		Sfx.play_ui("power_ready")
-		game.hud.show_big("Chi cheio! E: %s" % stats.power_name, Color(1, 0.75, 0.9), 1.4)
-
-
+		game.hud.aviso("chi", "Chi cheio! [E] %s" % stats.power_name, 1.4)
 # --- Loop principal -----------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
@@ -2320,9 +2318,7 @@ func add_super(amount: float) -> void:
 	super_carga = minf(super_carga + amount, POWER_MAX)
 	if is_player and not was_ready and super_carga >= POWER_MAX:
 		Sfx.play_ui("power_ready")
-		game.hud.show_big("SUPER pronto! R: %s" % super_nome(), Color(1.0, 0.82, 0.3), 1.6)
-
-
+		game.hud.aviso("super", "SUPER pronto! [R] %s" % super_nome(), 1.6)
 ## Invisível para os bots inimigos (a mais de sombra_visto m)?
 func na_sombra_para(quem: Unit) -> bool:
 	return oculto_para(quem.team, quem.global_position)

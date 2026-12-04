@@ -143,7 +143,7 @@ func gerar_inimigo_arena(heroi := false) -> void:
 	Fx.burst(game, pos + Vector3(0, 1.2, 0), Config.team_color(inimigo).lightened(0.3), 18, 6.0)
 	Sfx.play("renascer", pos, 0.04)
 	if game.hud:
-		game.hud.show_big("DUELO: %s!" % cls.display_name, Config.team_color(inimigo).lightened(0.35), 1.4)
+		game.hud.show_big("DUELO: %s!" % cls.display_name, Estilo.cor_time(inimigo), 1.4)
 
 
 func nivel_arena(id: StringName) -> int:

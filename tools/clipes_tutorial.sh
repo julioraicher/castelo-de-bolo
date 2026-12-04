@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Grava os clipes do "Como jogar" (cenas roteirizadas de scripts/ui/clipe_cenas.gd)
+# Grava os clipes do "Como jogar" (cenas roteirizadas de scripts/dev/clipe_cenas.gd)
 # direto em assets/tutorial/<cena>/NN.jpg. Precisa de xvfb.
 #   tools/clipes_tutorial.sh                 -> todas as cenas e todas as classes
 #   tools/clipes_tutorial.sh objetivo torreta classe:guerreiro

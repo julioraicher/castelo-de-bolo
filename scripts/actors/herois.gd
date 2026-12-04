@@ -590,7 +590,7 @@ static func _roubar_rosto(u: Unit) -> bool:
 	u._montar_modelo(alvo.stats, alvo.team)
 	_barra_do_time(u, alvo.team)
 	if u.is_player:
-		u.game.hud.show_big("Rosto de %s: os inimigos não te veem até você golpear" % alvo.stats.display_name, Color(0.8, 0.6, 1.0), 1.6)
+		u.game.hud.aviso("info", "Rosto de %s: os inimigos não te veem até você golpear" % alvo.stats.display_name, 1.6)
 	return true
 
 
@@ -951,7 +951,7 @@ static func nao_cai(u: Unit, attacker: Unit) -> bool:
 	FxHerois.fantasma(u, cfg.herois.fantasma_tempo)
 	Sfx.play("ochimusha_fantasma", u.global_position, 0.05)
 	if u.is_player:
-		u.game.hud.show_big("NÃO CAIU! Derrube alguém em %d s" % int(cfg.herois.fantasma_tempo), Color(0.65, 0.85, 1.0), 1.4)
+		u.game.hud.aviso("heroi", "NÃO CAIU! Derrube alguém em %d s" % int(cfg.herois.fantasma_tempo), 1.4)
 	return true
 
 

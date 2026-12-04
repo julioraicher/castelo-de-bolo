@@ -1,9 +1,9 @@
 class_name Trap
 extends PecaDoMundo
 ## Armadilhas do Construtor:
-##   estrepes (Construtor, botão direito): o primeiro inimigo que pisa leva dano
-##     e fica lento.
-##   mina (Armadilheiro: botão direito e o campo minado do R): explode em área e
+##   estrepes (Construtor, habilidade rápida Q): o primeiro inimigo que pisa leva
+##     dano e fica lento.
+##   mina (Armadilheiro: Q e o campo minado do E): explode em área e
 ##     empurra (sem lentidão).
 ## Visual em FxItens (Ciclo 2.32): estrepes = makibishi de ferro numa tabuinha de
 ## bambu com a estaca e a fita do time; mina = panela de pólvora de barro com a

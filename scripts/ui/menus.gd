@@ -202,7 +202,7 @@ func _build() -> Control:
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 
-	_titulo = Estilo.titulo("Castelo de Bolo", 60, Estilo.OURO)
+	_titulo = Estilo.titulo("Castelo de Bolo", Estilo.T_TITULO, Estilo.OURO)
 	box.add_child(_titulo)
 	box.add_child(Estilo.ornamento(420.0))
 
@@ -214,13 +214,7 @@ func _build() -> Control:
 	_nav.custom_minimum_size = Vector2(236, 0)
 	h.add_child(_nav)
 	var moldura := PanelContainer.new()
-	var msb := StyleBoxFlat.new()
-	msb.bg_color = Color(Estilo.TINTA, 0.55)
-	msb.border_color = Color(Estilo.OURO, 0.45)
-	msb.set_border_width_all(2)
-	msb.set_corner_radius_all(Estilo.RAIO)
-	msb.set_content_margin_all(14)
-	moldura.add_theme_stylebox_override("panel", msb)
+	moldura.add_theme_stylebox_override("panel", Estilo.caixa(Color(Estilo.TINTA, 0.55), Color(Estilo.OURO, 0.45)))
 	h.add_child(moldura)
 	_conteudo = Control.new()
 	_conteudo.custom_minimum_size = CONTEUDO
@@ -252,13 +246,13 @@ func _montar_nav() -> void:
 	if _modo == "inicio":
 		_btn_jogar = _nav_botao("JOGAR", "", _begin)
 		_btn_jogar.custom_minimum_size = Vector2(0, 64)
-		_btn_jogar.add_theme_font_size_override("font_size", 32)
+		_btn_jogar.add_theme_font_size_override("font_size", Estilo.T_BOTAO)
 		_nav_botao("Começo", "jogar")
 		_nav_botao("Com amigos", "amigos")
 	elif Rede.em_partida:
 		var cont := _nav_botao("Continuar", "", _fechar)
 		cont.custom_minimum_size = Vector2(0, 64)
-		cont.add_theme_font_size_override("font_size", 30)
+		cont.add_theme_font_size_override("font_size", Estilo.T_BOTAO)
 		_nav_botao("Trocar de time", "", func():
 			Rede.pedir_acao(Comando.Acao.TROCAR_TIME)
 			_fechar())
@@ -271,7 +265,7 @@ func _montar_nav() -> void:
 	else:
 		var cont := _nav_botao("Continuar", "", _fechar)
 		cont.custom_minimum_size = Vector2(0, 64)
-		cont.add_theme_font_size_override("font_size", 30)
+		cont.add_theme_font_size_override("font_size", Estilo.T_BOTAO)
 		_nav_botao("Reiniciar partida", "", func():
 			Settings.save()
 			pular_inicio = true  # recomeça direto na partida, sem passar pela tela inicial
@@ -293,7 +287,7 @@ func _montar_nav() -> void:
 		_nav_botao("Sair do jogo", "", func():
 			Settings.save()
 			get_tree().quit())
-	var dica := Estilo.rotulo("Esc  volta" if _modo == "inicio" else "Esc  continua", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO)
+	var dica := Estilo.rotulo(Config.tecla("pause") + ("  volta" if _modo == "inicio" else "  continua"), Estilo.T_PEQUENO, Estilo.TEXTO_FRACO)
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nav.add_child(dica)
 
@@ -315,10 +309,10 @@ func _nav_botao(texto: String, secao: String, acao := Callable()) -> Button:
 func _secao_jogar() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
-	var sub := Estilo.rotulo("A GUERRA DA MÁSCARA ONI", 24, Estilo.TEXTO, Estilo.espacada(Estilo.NUMERO, 4))
+	var sub := Estilo.rotulo("A GUERRA DA MÁSCARA ONI", Estilo.T_SUBTITULO, Estilo.TEXTO, Estilo.espacada(Estilo.NUMERO, 4))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
-	var intro := _text("Dois clãs, uma Máscara Oni em cada castelo. Roube a máscara inimiga e leve-a até o pedestal do seu castelo. E não deixe levarem a sua.", 20, Estilo.TEXTO)
+	var intro := Estilo.texto("Dois clãs, uma Máscara Oni em cada castelo. Roube a máscara inimiga e leve-a até o pedestal do seu castelo. E não deixe levarem a sua.", Estilo.T_TEXTO, Estilo.TEXTO)
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(intro)
 
@@ -329,11 +323,11 @@ func _secao_jogar() -> Control:
 	var dicas := HBoxContainer.new()
 	dicas.add_theme_constant_override("separation", 12)
 	for tip in [
-		["katana", Estilo.OURO, "Chapéus", "No pátio, aperte F perto de um chapéu: %s. Cada casa vira um de dois caminhos." % lista],
+		["katana", Estilo.OURO, "Chapéus", "No pátio, aperte [F] perto de um chapéu: %s. Cada casa vira um de dois caminhos." % lista],
 		["espirito", Estilo.FANTASMA, "Espíritos", "Leve as chamas verdes até a SUA máscara: pesada, o ladrão anda devagar com ela."],
-		["mascara", Estilo.AZUL, "Máscara", "Leve a máscara inimiga ao seu castelo: %d vezes e o time vence. Caído? Um aliado reanima (segure F)." % Config.cfg.score_to_win],
+		["mascara", Estilo.AZUL, "Máscara", "Leve a máscara inimiga ao seu castelo: %d vezes e o time vence. Caído? Um aliado reanima (segure [F])." % Config.cfg.score_to_win],
 	]:
-		dicas.add_child(_dica(tip[0], tip[1], tip[2], tip[3]))
+		dicas.add_child(Estilo.cartao(tip[2], tip[1], tip[3], tip[0]))
 	v.add_child(dicas)
 
 	# Modo e time: valem ao apertar JOGAR (a cena recarrega se mudar).
@@ -345,7 +339,7 @@ func _secao_jogar() -> Control:
 	grade.add_theme_constant_override("h_separation", 24)
 	grade.add_theme_constant_override("v_separation", 10)
 	opcoes.add_child(grade)
-	grade.add_child(_text("Partida", Estilo.T_MEDIO, Estilo.OURO, false))
+	grade.add_child(Estilo.texto("Partida", Estilo.T_MEDIO, Estilo.OURO, false))
 	var modo := OptionButton.new()
 	modo.add_item("Normal: 8 contra 8, com bots")
 	modo.add_item("Modo teste: sem bots, tudo pronto e recarregando rápido")
@@ -353,7 +347,7 @@ func _secao_jogar() -> Control:
 	modo.selected = _modo_escolhido
 	modo.item_selected.connect(func(i: int): _modo_escolhido = i)
 	grade.add_child(modo)
-	grade.add_child(_text("Seu time", Estilo.T_MEDIO, Estilo.OURO, false))
+	grade.add_child(Estilo.texto("Seu time", Estilo.T_MEDIO, Estilo.OURO, false))
 	var times := HBoxContainer.new()
 	times.add_theme_constant_override("separation", 10)
 	var grupo := ButtonGroup.new()
@@ -369,33 +363,14 @@ func _secao_jogar() -> Control:
 		b.add_theme_color_override("font_hover_color", Estilo.cor_time(t).darkened(0.55))
 		b.pressed.connect(func(): _time_escolhido = t)
 		times.add_child(b)
-	var nota := _text("Jogar de Vermelho começa do outro lado do mapa.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false)
+	var nota := Estilo.texto("Jogar de Vermelho começa do outro lado do mapa.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false)
 	times.add_child(nota)
 	grade.add_child(times)
 
-	var rodape := _text("JOGAR ou Enter para começar. Esc > Controles mostra as teclas a qualquer hora.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO)
+	var rodape := Estilo.texto("JOGAR ou Enter para começar. Esc > Controles mostra as teclas a qualquer hora.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO)
 	rodape.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(rodape)
 	return v
-
-
-## Cartão de dica: ícone, título e texto curto.
-func _dica(icone: String, cor: Color, titulo: String, texto: String) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Estilo.placa(Estilo.LACA_CLARA, Color(Estilo.OURO, 0.6), 8))
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	p.add_child(v)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	h.add_child(Icone.novo(icone, cor, 30))
-	h.add_child(Estilo.rotulo(titulo.to_upper(), 24, cor, Estilo.NUMERO))
-	v.add_child(h)
-	var t := _text(texto, 17, Estilo.TEXTO)
-	t.custom_minimum_size = Vector2(240, 0)
-	v.add_child(t)
-	return p
 
 
 func _secao_controles() -> Control:
@@ -412,13 +387,13 @@ func _secao_controles() -> Control:
 	grade.columns = 4
 	grade.add_theme_constant_override("h_separation", 18)
 	grade.add_theme_constant_override("v_separation", 6)
-	for cab in ["Classe", "Q  rápida", "E  Chi", "R  super"]:
+	for cab in ["Classe", Config.tecla("quick") + "  rápida", Config.tecla("power") + "  Chi", Config.tecla("super") + "  super"]:
 		grade.add_child(Estilo.rotulo(cab, Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, Estilo.NUMERO))
 	for s in PaginaClasses.lista():
-		grade.add_child(_text(s.display_name, Estilo.T_PEQUENO, s.hat_color.lightened(0.3), false))
-		grade.add_child(_text(s.skill_name if s.skill_name != "" else "–", Estilo.T_PEQUENO, Estilo.TEXTO, false))
-		grade.add_child(_text(s.power_name if s.power_name != "" else "–", Estilo.T_PEQUENO, Estilo.TEXTO, false))
-		grade.add_child(_text(PaginaClasses.nome_super(s), Estilo.T_PEQUENO, Estilo.TEXTO, false))
+		grade.add_child(Estilo.texto(s.display_name, Estilo.T_PEQUENO, s.hat_color.lightened(0.3), false))
+		grade.add_child(Estilo.texto(s.skill_name if s.skill_name != "" else "–", Estilo.T_PEQUENO, Estilo.TEXTO, false))
+		grade.add_child(Estilo.texto(s.power_name if s.power_name != "" else "–", Estilo.T_PEQUENO, Estilo.TEXTO, false))
+		grade.add_child(Estilo.texto(PaginaClasses.nome_super(s), Estilo.T_PEQUENO, Estilo.TEXTO, false))
 	v.add_child(grade)
 	return rolagem
 
@@ -429,16 +404,16 @@ func _controls_grid() -> GridContainer:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 7)
-	for pair in Config.CONTROLS:
+	for pair in Config.controles():
 		var teclas := HBoxContainer.new()
 		teclas.add_theme_constant_override("separation", 6)
 		var partes: PackedStringArray = pair[0].split(" ou ")
 		for k in partes.size():
 			if k > 0:
 				teclas.add_child(Estilo.rotulo("ou", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO))
-			teclas.add_child(Estilo.tecla(partes[k], Estilo.T_PEQUENO + 1))
+			teclas.add_child(Estilo.tecla(partes[k], Estilo.T_APOIO))
 		grid.add_child(teclas)
-		var o_que := _text(pair[1], Estilo.T_TEXTO - 1, Estilo.TEXTO, true)
+		var o_que := Estilo.texto(pair[1], Estilo.T_APOIO, Estilo.TEXTO, true)
 		o_que.custom_minimum_size = Vector2(640, 0)
 		grid.add_child(o_que)
 	return grid
@@ -483,7 +458,7 @@ func _secao_config() -> Control:
 	# pares de baixo: "Tela cheia" ia parar do lado do botão de outra linha).
 	var vazio := Control.new()
 	video.add_child(vazio)
-	var ajuste := _text("", Estilo.T_MIN, Estilo.TEXTO_FRACO)
+	var ajuste := Estilo.texto("", Estilo.T_MIN, Estilo.TEXTO_FRACO)
 	ajuste.custom_minimum_size.x = 160
 	video.add_child(ajuste)
 	var mostra_ajuste := func():
@@ -496,8 +471,15 @@ func _secao_config() -> Control:
 	_linha(video, "Baixar sozinho se travar", _check(Settings.auto_quality, func(on: bool):
 		Settings.auto_quality = on
 		Settings.apply()))
-	_linha(video, "Tela cheia  (F11)", _check(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, func(on: bool):
-		Settings.set_fullscreen(on)))
+	var tela := _check(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, func(on: bool):
+		Settings.set_fullscreen(on))
+	var acompanha := func():
+		tela.set_pressed_no_signal(DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	tela.tree_entered.connect(func():
+		acompanha.call()
+		Settings.changed.connect(acompanha))
+	tela.tree_exiting.connect(func(): Settings.changed.disconnect(acompanha))
+	_linha(video, "Tela cheia  (%s)" % Config.tecla("fullscreen"), tela)
 	_linha(video, "Mostrar FPS", _check(Settings.show_fps, func(on: bool):
 		Settings.show_fps = on
 		Settings.apply()))
@@ -510,7 +492,11 @@ func _secao_config() -> Control:
 	diff.item_selected.connect(func(i: int):
 		Settings.difficulty = i
 		Settings.apply())
-	_linha(partida, "Dificuldade dos bots", diff)
+	# Online vale a dificuldade do anfitrião (UI-20): a caixa só mostra.
+	if Rede.em_partida:
+		diff.selected = clampi(int(Rede.sala.get("dificuldade", Settings.difficulty)), 0, Settings.DIFFICULTIES.size() - 1)
+		diff.disabled = true
+	_linha(partida, "Dificuldade dos bots" + ("  (o anfitrião escolhe)" if Rede.em_partida else ""), diff)
 	if Config.cfg.themes.size() > 1 and not Rede.em_partida:  # online: tema e mapa são os do anfitrião (recarregar aqui separava a partida)
 		var th := OptionButton.new()
 		for t in Config.cfg.themes:
@@ -542,7 +528,7 @@ func _secao_config() -> Control:
 	_linha(partida, "Abrir Como jogar ao iniciar", _check(not Settings.tutorial_visto, func(on: bool):
 		Settings.tutorial_visto = not on
 		Settings.save()))
-	var nota := _text("Tema e mapa recomeçam a partida. As escolhas ficam salvas.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO)
+	var nota := Estilo.texto("Tema e mapa recomeçam a partida. As escolhas ficam salvas.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO)
 	dir.add_child(nota)
 	return h
 
@@ -567,7 +553,7 @@ func _grupo(pai: Control, titulo: String) -> GridContainer:
 
 
 func _linha(grid: GridContainer, rotulo: String, controle: Control) -> void:
-	var l := _text(rotulo, Estilo.T_TEXTO, Estilo.TEXTO, false)
+	var l := Estilo.texto(rotulo, Estilo.T_TEXTO, Estilo.TEXTO, false)
 	l.custom_minimum_size = Vector2(230, 0)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	grid.add_child(l)
@@ -592,18 +578,6 @@ func _backdrop() -> Control:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	return root
-
-
-## wrap = false em grades: Label com quebra de linha tem largura mínima zero
-## e o GridContainer o espreme até virar uma letra por linha.
-func _text(text: String, size: int, color := Color.WHITE, wrap := true) -> Label:
-	var l := Label.new()
-	l.text = text
-	if wrap:
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.label_settings = Estilo.ajustes(size, color, Estilo.CORPO, 2)  # sobre placa: contorno fino
-	l.label_settings.shadow_color = Color(0, 0, 0, 0)
-	return l
 
 
 func _slider(value: float, on_change: Callable) -> HSlider:

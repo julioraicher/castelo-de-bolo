@@ -100,9 +100,7 @@ func comecar(u: Unit, c: Unit) -> void:
 		u.aim_dir = to.normalized()  # olha para o corpo (o cérebro reescreve no próximo quadro)
 	Sfx.play("pavio", u.global_position, 0.08, 1.3, -6.0)
 	if c == game.player and game.hud:
-		game.hud.show_big("%s vai te finalizar!" % _nome(u), Color(1.0, 0.45, 0.35), 1.0)
-
-
+		game.hud.aviso("perigo", "%s vai te finalizar!" % _nome(u), 1.0)
 func parar(u: Unit) -> void:
 	if u.finalizando and is_instance_valid(u.finalizando) and u.finalizando.finalizador == u:
 		u.finalizando.finalizador = null
@@ -156,7 +154,7 @@ func _espetaculo(u: Unit, c: Unit) -> void:
 		game.hud.show_big("Finalizou %s!  +%d" % [c.stats.display_name, int(cfg.pts_finalizar)], Assinatura.cor(u).lightened(0.3), 1.4)
 		game.hud.flash(Color(Assinatura.cor_flash(u), 0.3), 0.35)
 	elif c == p:
-		game.hud.show_big("Finalizado por %s" % _nome(u), Color(1.0, 0.45, 0.35), 1.6)
+		game.hud.aviso("perigo", "Finalizado por %s" % _nome(u), 1.6)
 		game.hud.flash(Color(0.6, 0.05, 0.05, 0.35), 0.4)
 
 
@@ -175,13 +173,13 @@ func heroi_caiu(c: Unit, killer: Unit) -> void:
 	var d := p.global_position.distance_to(c.global_position)
 	var cor := Assinatura.cor(c).lightened(0.2)
 	if killer == p:
-		game.hud.show_big("Herói caiu! Segure [F] nele", Estilo.OURO_CLARO, 1.4)
+		game.hud.aviso("bom", "Herói caiu! Segure [F] nele", 1.4)
 	elif c == p:
 		pass  # o Reanimar já diz "Você caiu!"
 	elif c.team == p.team:
 		game.hud.show_big("Seu %s caiu! Reanime!" % c.stats.display_name, cor, 1.3)
 	elif d < 40.0:
-		game.hud.show_big("%s inimigo caiu! Finalize!" % c.stats.display_name, Estilo.OURO_CLARO, 1.2)
+		game.hud.aviso("bom", "%s inimigo caiu! Finalize!" % c.stats.display_name, 1.2)
 	if killer == p or d < cfg.finalizar_ver_raio:
 		var lento := cfg.heroi_caiu_lento
 		game.slowmo(lento.x, lento.y)
@@ -224,6 +222,6 @@ func _tick_visuais() -> void:
 		anel.set_instance_shader_parameter("progresso", clampf(prog, 0.0, 1.0))
 		anel.set_instance_shader_parameter("vida", 0.6 + 0.4 * sin(game._time * 6.0))
 		var placa: Label3D = v.placa
-		var txt := "FINALIZANDO %d%%" % int(prog * 100.0) if prog > 0.0 else "FINALIZE  [F]"
+		var txt := "FINALIZANDO %d%%" % int(prog * 100.0) if prog > 0.0 else Config.teclas("FINALIZE  [F]")
 		if placa.text != txt:
 			placa.text = txt

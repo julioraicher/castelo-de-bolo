@@ -1091,7 +1091,7 @@ func _r_dessinc(t: int, quem: String, onde: String) -> void:
 	push_warning("Rede: dessincronizou no quadro %d (%s): %s" % [t, quem, onde])
 	print("DESSINC %d %s | %s" % [t, quem, onde])
 	if game and is_instance_valid(game) and game.hud:
-		game.hud.show_big("A partida se separou entre os PCs\nvoltando todos para a sala...", Color(1, 0.6, 0.5), VOLTAR_DESSINC + 1.0)
+		game.hud.aviso("ruim", "A partida se separou entre os PCs\nvoltando todos para a sala…", VOLTAR_DESSINC + 1.0)
 		game.hud.dica_rede("Dessincronizou com %s  ·  voltando para a sala em %d s" % [quem, int(VOLTAR_DESSINC)])
 	_aviso_depois("A partida se separou entre os PCs (dessincronia com %s) e todos voltaram para a sala. Cliquem Começar para jogar de novo. Para o Claude: quadro %d, %s, versão %s." % [quem, t, onde, versao()], Color(1, 0.7, 0.5))
 	if anfitriao:
