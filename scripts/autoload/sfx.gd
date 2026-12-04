@@ -46,7 +46,10 @@ const MAX_VARIACOES := 8
 var _streams := {}  # nome -> Array[AudioStream] (1 ou mais variações)
 var _pool: Array[AudioStreamPlayer3D] = []
 var _next := 0
-var _ui: AudioStreamPlayer
+## Sons de interface (revisão 3d, UI-28): 3 canais em rodízio; um aviso não
+## corta mais o anterior.
+var _ui: Array[AudioStreamPlayer] = []
+var _ui_i := 0
 var _music: AudioStreamPlayer
 
 
@@ -71,9 +74,11 @@ func _ready() -> void:
 		p.max_db = 3.0
 		add_child(p)
 		_pool.append(p)
-	_ui = AudioStreamPlayer.new()
-	_ui.bus = "Efeitos"
-	add_child(_ui)
+	for i in 3:
+		var p := AudioStreamPlayer.new()
+		p.bus = "Efeitos"
+		add_child(p)
+		_ui.append(p)
 	_music = AudioStreamPlayer.new()
 	_music.bus = "Musica"
 	_music.volume_db = 0.0  # a música gerada já é baixinha; atenuar mais a fazia sumir
@@ -124,8 +129,10 @@ func has(sound: String) -> bool:
 
 func play_ui(sound: String) -> void:
 	if _streams.has(sound):
-		_ui.stream = _sortear(sound)
-		_ui.play()
+		var p := _ui[_ui_i]
+		_ui_i = (_ui_i + 1) % _ui.size()
+		p.stream = _sortear(sound)
+		p.play()
 
 
 ## Fim de partida: a mesma música mais rápida e aguda em degraus.

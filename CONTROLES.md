@@ -72,7 +72,7 @@ Em três grupos: Som, Vídeo e Partida.
 | Opção | O que faz |
 |---|---|
 | Música / Efeitos | 0 a 100% (no zero, muta) |
-| Dificuldade dos inimigos | Fácil: bots vermelhos reagem ~2x mais devagar e batem 30% menos. Difícil: reagem ~30% mais rápido e batem 5% mais |
+| Dificuldade dos bots | Fácil: bots vermelhos reagem ~2x mais devagar e batem 30% menos. Difícil: reagem ~30% mais rápido e batem 5% mais |
 | Qualidade gráfica | Alta: sombras completas e antisserrilhado. Média (padrão no navegador): sombras leves. Baixa: sem sombras, 3D em 75% da resolução. Mínima: 3D em 50% |
 | Baixar sozinho se travar | se o FPS ficar abaixo de 40 no começo, o jogo baixa a qualidade sozinho |
 | Tema do mapa | Festival ao Sol, Crepúsculo, Floresta Oni ou Templo ao Luar; a partida recomeça. O mapa é um só: Rio das Lanternas |

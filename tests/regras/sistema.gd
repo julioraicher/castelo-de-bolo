@@ -251,3 +251,32 @@ func _tempo_online() -> void:
 	_check(R.TEMPOS.has(20) and R.TEMPOS.has(15) and R.TEMPOS.has(10), "online: deveria oferecer 10, 15 e 20 min")
 	_check(R.tempo_padrao() == int(round(cfg.tempo_limite / 60.0)), "online: padrão deveria ser o relógio offline (%d min)" % R.tempo_padrao())
 	_check(R.TEMPOS.has(R.tempo_padrao()), "online: o padrão deveria estar entre as opções")
+
+
+## Revisão 3d (interface): teclas lidas do InputMap, escala única de letra,
+## número com vírgula e aviso por tipo.
+func _interface_3d() -> void:
+	var C = get_node("/root/Config")
+	_check(C.tecla("interact") == "F" and C.tecla("pause") == "Esc" and C.tecla("attack") == "Clique esquerdo",
+		"teclas: nomes errados (%s, %s, %s)" % [C.tecla("interact"), C.tecla("pause"), C.tecla("attack")])
+	_check(C.teclas("[F] pegar · [Q] e [E]") == "[F] pegar · [Q] e [E]", "teclas: [X] deveria virar a tecla do teclado")
+	_check(C.teclas("[3] [Tab] [F5]") == "[3] [Tab] [F5]", "teclas: colchete sem ação deveria ficar igual")
+	var ctl: Array = C.controles()
+	_check(ctl.size() == 13 and ctl[0][0] == "W A S D" and ctl[7][0] == "Espaço ou Shift" and ctl[10][0] == "Esc ou P",
+		"controles: lista montada do InputMap errada (%s)" % str(ctl.slice(0, 3)))
+	for acao in C.TECLAS:
+		_check(InputMap.has_action(acao) and not InputMap.action_get_events(acao).is_empty(), "teclas: ação %s sem tecla no InputMap" % acao)
+	_check(Estilo.num(2.0) == "2" and Estilo.num(2.5) == "2,5" and Estilo.seg(1.25, 2) == "1,25 s",
+		"números: formato errado (%s, %s, %s)" % [Estilo.num(2.0), Estilo.num(2.5), Estilo.seg(1.25, 2)])
+	# Escala de letra: nada de tamanho solto nem T_x ± n na interface.
+	var re := RegEx.create_from_string("\"font_size\", [0-9]|T_[A-Z]+ [+-] [0-9]|Estilo\\.(rotulo|titulo|aviso|texto|tecla)\\([^()]*(\\([^()]*\\))?[^()]*, [0-9]{2}[,)]")
+	for arq in DirAccess.get_files_at("res://scripts/ui"):
+		if not arq.ends_with(".gd"):
+			continue
+		var linhas := FileAccess.get_file_as_string("res://scripts/ui/" + arq).split("\n")
+		for i in linhas.size():
+			if not linhas[i].strip_edges().begins_with("#") and re.search(linhas[i]):
+				_check(false, "escala de letra: %s:%d usa tamanho solto (use Estilo.T_*)" % [arq, i + 1])
+	var hud = game.hud
+	for tipo in ["bom", "destaque", "ruim", "perigo", "info", "neutro", "heroi", "chi", "super", "espirito"]:
+		_check(hud.AVISOS.has(tipo), "aviso: tipo %s sumiu" % tipo)

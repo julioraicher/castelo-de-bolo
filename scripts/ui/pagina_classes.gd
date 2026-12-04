@@ -113,7 +113,7 @@ func _ready() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.text = s.display_name
 		b.clip_text = true
-		b.add_theme_font_size_override("font_size", 17)
+		b.add_theme_font_size_override("font_size", Estilo.T_PEQUENO)
 		b.add_theme_constant_override("h_separation", 8)
 		# Letra escura de botão (legível no ouro) e bolinha na cor da classe:
 		# a cor da classe direto na letra sumia nas claras (Kitsune da Luz).
@@ -181,7 +181,7 @@ func _ready() -> void:
 		linha.add_child(v)
 		_valores[k] = v
 		lado.add_child(linha)
-	_descricao = Estilo.rotulo("", Estilo.T_MIN + 1, Estilo.TEXTO)
+	_descricao = Estilo.rotulo("", Estilo.T_PEQUENO, Estilo.TEXTO)
 	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ficha.add_child(_descricao)
 	_poderes = VBoxContainer.new()
@@ -222,7 +222,7 @@ func _mostrar(s: ClassStats) -> void:
 	_barras["vida"].value = s.max_hp / _max["vida"] * 100.0
 	_valores["vida"].text = str(roundi(s.max_hp * cfg.vida_mult * (cfg.heroi_vida_mult if s.heroi else 1.0)))
 	_barras["velocidade"].value = s.move_speed / _max["velocidade"] * 100.0
-	_valores["velocidade"].text = "%.1f m/s" % s.move_speed
+	_valores["velocidade"].text = "%s m/s" % Estilo.num(s.move_speed)
 	_barras["dano"].value = _dps(s) / _max["dano"] * 100.0
 	_valores["dano"].text = "%d/golpe" % roundi(s.damage * (cfg.heroi_dano_mult if s.heroi else 1.0))
 	# Clipe da classe.
@@ -240,13 +240,13 @@ func _mostrar(s: ClassStats) -> void:
 		ch.queue_free()
 	var linhas := []
 	if s.skill != "nenhum":
-		linhas.append(["Q", s.skill_name, s.skill_desc, "recarga %s s" % ("%.1f" % s.recarga_q(cfg)).replace(".", ",").trim_suffix(",0")])
+		linhas.append(["Q", s.skill_name, s.skill_desc, "recarga %s" % Estilo.seg(s.recarga_q(cfg))])
 	if s.power != "nenhum":
 		linhas.append(["E", s.power_name, s.power_desc, "quando o Chi enche"])
 		var super_txt: String = s.super_desc  # vazio: monta pelo tipo
 		if super_txt == "" and s.super_tipo == "sombra":
-			var tempo := ("%.1f" % cfg.sombra_tempo).replace(".", ",")
-			var mult := ("%.1f" % cfg.sombra_golpe_mult).replace(".", ",")
+			var tempo := Estilo.num(cfg.sombra_tempo)
+			var mult := Estilo.num(cfg.sombra_golpe_mult)
 			super_txt = "Some por %s s, anda mais rápido e o primeiro golpe dá ×%s." % [tempo, mult]
 		elif super_txt == "" and s.super_tipo == "maior":
 			super_txt = "%s em versão gigante: mais área, mais força e mais tempo." % s.power_name
@@ -279,7 +279,7 @@ func _linha_poder(tecla: String, nome: String, texto: String, nota: String) -> C
 	h.add_child(v)
 	var cab := HBoxContainer.new()
 	cab.add_theme_constant_override("separation", 10)
-	cab.add_child(Estilo.rotulo(nome, Estilo.T_PEQUENO + 1, Estilo.OURO, Estilo.NUMERO))
+	cab.add_child(Estilo.rotulo(nome, Estilo.T_APOIO, Estilo.OURO, Estilo.NUMERO))
 	if nota != "":
 		var n := Estilo.rotulo(nota, Estilo.T_MIN, Estilo.TEXTO_FRACO)
 		n.size_flags_vertical = Control.SIZE_SHRINK_END

@@ -52,6 +52,6 @@ func _process(delta: float) -> void:
 		var msg := "Alta dinâmica: %s (%d FPS)" % [Settings.ALTA_AJUSTES[Settings.alta_ajuste], int(fps)] \
 				if Settings.quality == 3 \
 				else "Gráficos: %s (%d FPS)" % [Settings.QUALITIES[Settings.quality], int(fps)]
-		hud.show_big(msg + "\nMude em Esc › Configurações", Color(1, 0.9, 0.6), 2.0)
+		hud.aviso("info", msg + "\nMude em Esc › Configurações", 2.0)
 	_t = 0.0
 	_frames = 0

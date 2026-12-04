@@ -71,6 +71,7 @@ func set_fullscreen(on: bool) -> void:
 	fullscreen = on
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
 	save()
+	changed.emit()  # a caixa "Tela cheia" do menu acompanha o F11 (UI-20)
 
 
 ## No navegador, Esc sempre tirava da tela cheia (e também pausa o jogo). Com a
@@ -133,7 +134,18 @@ func _load() -> void:
 		return
 	for key in KEYS:
 		if f.has_section_key("jogo", key):
-			set(key, f.get_value("jogo", key))
+			var v: Variant = f.get_value("jogo", key)
+			# Revisão 3d (UI-07): .cfg velho ou editado não derruba o menu.
+			if typeof(v) != typeof(get(key)) and not (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(get(key)) in [TYPE_INT, TYPE_FLOAT]):
+				continue
+			set(key, v)
+	difficulty = clampi(difficulty, 0, DIFFICULTIES.size() - 1)
+	quality = clampi(quality, 0, QUALITIES.size() - 1)
+	alta_ajuste = clampi(alta_ajuste, 0, ALTA_AJUSTES.size() - 1)
+	theme = maxi(theme, 0)
+	mapa = maxi(mapa, 0)
+	music_volume = clampf(music_volume, 0.0, 1.0)
+	sfx_volume = clampf(sfx_volume, 0.0, 1.0)
 
 
 func _ensure_bus(bus_name: String) -> void:

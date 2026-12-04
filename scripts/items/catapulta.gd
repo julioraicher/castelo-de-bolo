@@ -99,7 +99,7 @@ func embarcar(u: Unit) -> void:
 	_marca.visible = true
 	Sfx.play("catapulta_arma", global_position, 0.05)
 	if u.is_player:
-		_game.hud.show_big("[F] lançar  ·  a barra marca a força", Config.team_color(team).lightened(0.4), 1.4)
+		_game.hud.show_big("[F] lançar  ·  a barra marca a força", Estilo.cor_time(team), 1.4)
 
 
 ## Desce sem lançar (morte, fim de jogo).

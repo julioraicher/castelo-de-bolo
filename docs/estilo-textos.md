@@ -35,8 +35,16 @@ aviso grande sai logo abaixo do placar. **O centro da tela é da briga**: não p
 
 ## Tamanhos (tela-base 1600x900)
 
-`T_GIGANTE` 110 · `T_TITULO` 56 · `T_GRANDE` 28 · `T_MEDIO` 22 · `T_TEXTO` 20 ·
-`T_PEQUENO` 17 · `T_MIN` 15 (nada menor; `Estilo.ajustes` já corta abaixo disso).
+`T_TITULO` 56 · `T_AVISO` 50 · `T_BOTAO` 30 · `T_GRANDE` 28 · `T_SUBTITULO` 24 ·
+`T_MEDIO` 22 · `T_TEXTO` 20 · `T_APOIO` 19 · `T_PEQUENO` 17 · `T_MIN` 15 (nada menor;
+`Estilo.ajustes` já corta abaixo disso). Número solto ou `T_x ± n` na interface reprova
+o teste de regras (revisão 3d).
+
+Peças prontas da revisão 3d: `Estilo.texto` (texto corrido), `Estilo.cartao` (cartão com
+ícone/título/texto), `Estilo.caixa` (moldura simples), `Estilo.num`/`Estilo.seg` (vírgula,
+"2,5 s"), `hud.aviso(tipo, texto)` (bom, destaque, ruim, perigo, info, neutro, heroi, chi,
+super, espirito). Tecla no texto = `[F]` (vira a tecla do teclado de quem joga em
+`Config.teclas`; HUD, menus, cartões e letreiros já passam por lá).
 Em Label3D (mundo): `font_size` 44-64 e `pixel_size` ~0,01, contorno de tinta.
 
 ## Cores

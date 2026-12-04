@@ -4,6 +4,48 @@ Uma entrada por rodada de testes (mais nova em cima). Serve para a próxima
 conversa saber o que mudou sem reler o histórico.
 Entradas até o Ciclo 2.29b (2026-11-14) estão em `docs/changelog-antigo.md`.
 
+## Revisão 3d: interface com uma regra só (2026-12-04), Diretor de Jogabilidade
+Lote 3d da revisão completa de 2026-11-19, intercalado como o Julio escolheu no quiz
+(pergunta 2: A). **Não muda regra de jogo**; muda pouco o visual (tamanhos de letra
+iguais, cartões iguais, cores de aviso por tipo). Testes 1831/1831, interface 357 telas ok.
+
+**Teclas** (UI-08, UI-09)
+- Uma tabela (`Config.TECLAS`) monta o InputMap, a lista de Controles e toda tecla
+  escrita na tela. Texto usa `[F]`; `Config.teclas()` troca pela tecla impressa no
+  teclado de quem joga (em AZERTY o "Q" aparece "A").
+- A dica do rodapé desenha **todas** as teclas `[X]`, não só a primeira (a do modo
+  teste tinha `[M] [L] [N]`). "aperte F", "(segure F)", "F5 jogar de novo" viraram tecla.
+
+**Visual com uma receita** (UI-11 a UI-16)
+- Escala única de letra (`T_TITULO`, `T_AVISO`, `T_BOTAO`, `T_SUBTITULO`, `T_APOIO`...):
+  sumiram os 12 tamanhos soltos; o teste de regras reprova número solto em `scripts/ui`.
+- `Estilo.cartao` e `Estilo.texto` no lugar de 5 cartões copiados (Começo, Como jogar,
+  lobby). `Estilo.caixa`; o placar cria as caixas das linhas uma vez (antes, uma nova
+  por linha a cada 0,25 s).
+- `hud.aviso(tipo, texto)`: 45 avisos grandes passam a ter cor por tipo (bom, ruim,
+  perigo, info, chi, super, espírito...). "Chi cheio" sai roxo (cor do Chi) e "Espírito
+  preso" verde (cor do espírito).
+- Minimapa, mira e avisos de time usam o azul/vermelho da interface (`Estilo.cor_time`).
+
+**Pequenos** (UI-07, UI-17 a UI-29)
+- O canto de cima mostra **abates e mortes do Placar** (mesmos números do Tab).
+- Números com vírgula e espaço ("2,5 s", "volta em 3 s"); "…" no lugar de "...".
+- Estado da máscara em caixa alta ("NO CASTELO", "COM SEU TIME!", "NO CHÃO!");
+  "ATÉ 3" igual nos dois lugares; "1 bot" no singular; nomes dos times no placar vêm do jogo.
+- Configurações: a caixa "Tela cheia" acompanha o F11; online a dificuldade fica travada
+  ("o anfitrião escolhe"); um .cfg estragado não derruba mais o menu.
+- Som de interface com 3 canais (um aviso não corta o outro).
+- Saíram apelidos que enganavam (`CIANO`, `MAGENTA`, `FORTE`); a faixa do ícone do Recruta
+  segue a cor do ícone. `clipe_cenas.gd` foi para `scripts/dev/`.
+- Ficou para a prancha da decisão 8: tamanho dos letreiros 3D (UI-16). Ficou para depois:
+  mira por tipo de poder (UI-24).
+
+**O que testar**
+- Esc > Controles e o rodapé das dicas (no modo teste, perto da máscara: três teclas).
+- Avisos grandes: cores fazem sentido (vermelho para ruim, roxo no Chi cheio)?
+- Canto de cima: abates e mortes batem com o Tab?
+- F11 com as Configurações abertas: a caixa "Tela cheia" acompanha.
+
 ## Ritmo e porrada no ouvido (2026-12-04), Diretor de Jogabilidade: pacote 1A do quiz
 Escolha do Julio no quiz "As próximas ideias do jogo" (pergunta 1: A). **Muda o jogo**:
 som de cada golpe e o fim da partida. Testes 1800/1800, partida, sincronia e rede ok.

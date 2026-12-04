@@ -29,6 +29,7 @@ var _fim := false
 var _venceu := false
 var _empate := false
 var _atualizar_t := 0.0
+var _caixas := {}  # StyleBox das linhas, por time/par/jogador
 var _corpo: Control  # tudo do placar: encolhe se não couber na janela
 
 
@@ -55,7 +56,7 @@ func _montar() -> void:
 	v.add_theme_constant_override("separation", 10)
 	centro.add_child(v)
 	_corpo = v
-	_titulo = Estilo.titulo("PLACAR", 54, Estilo.OURO)
+	_titulo = Estilo.titulo("PLACAR", Estilo.T_TITULO, Estilo.OURO)
 	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_titulo)
 	_sub = Estilo.rotulo("", Estilo.T_GRANDE, Estilo.TEXTO, Estilo.NUMERO)
@@ -76,7 +77,7 @@ func _montar() -> void:
 
 
 func _montar_time(t: int, n: int) -> Control:
-	var cor := Estilo.AZUL if t == Config.TEAM_BLUE else Estilo.VERMELHO
+	var cor := Estilo.cor_time(t)
 	var caixa := PanelContainer.new()
 	caixa.add_theme_stylebox_override("panel", Estilo.placa(Color(Estilo.LACA, 0.82), cor.darkened(0.15)))
 	var v := VBoxContainer.new()
@@ -96,7 +97,7 @@ func _montar_time(t: int, n: int) -> Control:
 	var cab := HBoxContainer.new()
 	cab.add_theme_constant_override("separation", 0)
 	for c in COLUNAS:
-		var l := Estilo.rotulo(c[0], Estilo.T_MIN, Estilo.TEXTO_FRACO, Estilo.FORTE)
+		var l := Estilo.rotulo(c[0], Estilo.T_MIN, Estilo.TEXTO_FRACO, Estilo.CORPO)
 		_celula(l, c)
 		cab.add_child(l)
 	v.add_child(cab)
@@ -201,7 +202,7 @@ func _preencher() -> void:
 	var cfg := Config.cfg
 	var placar := game.placar
 	if _fim:
-		_titulo.text = "Empate" if _empate else ("Vitória!" if _venceu else "Derrota...")
+		_titulo.text = "Empate" if _empate else ("Vitória!" if _venceu else "Derrota…")
 		_titulo.label_settings.font_color = Estilo.TEXTO if _empate else (Estilo.OURO if _venceu else Estilo.PERIGO)
 	else:
 		_titulo.text = "PLACAR"
@@ -212,7 +213,7 @@ func _preencher() -> void:
 		corrida = "  ·  decidido pelos pontos do placar"
 	elif game.morte_subita >= 0.0:
 		corrida = "  (morte súbita)"
-	_sub.text = "AZUL  %d  ×  %d  VERMELHO      %d:%02d de partida%s" % [game.score[0], game.score[1], seg / 60, seg % 60, corrida]
+	_sub.text = "%s  %d  ×  %d  %s      %d:%02d de partida%s" % [Config.TEAM_NAMES[0].to_upper(), game.score[0], game.score[1], Config.TEAM_NAMES[1].to_upper(), seg / 60, seg % 60, corrida]
 	for t in 2:
 		var linhas := placar.time(t)
 		var total := 0
@@ -231,23 +232,23 @@ func _preencher() -> void:
 	_rodape.text = ("Pontos:  abate %s%s · assistência %s · alma %s · tora %s · obra %s/s · dano %s/pv · cura %s/pv · roubo %s · resgate %s · reanimar %s · finalizar %s · captura %s" % [
 		_n(cfg.pts_abates), multi, _n(cfg.pts_assist), _n(cfg.pts_almas), _n(cfg.pts_madeira), _n(cfg.pts_obra_s),
 		_n(cfg.pts_dano), _n(cfg.pts_cura), _n(cfg.pts_roubos), _n(cfg.pts_resgates), _n(cfg.pts_reanimar), _n(cfg.pts_finalizar), _n(cfg.pts_capturas)]) \
-		+ ("      ·      F5 jogar de novo" if _fim else "      ·      solte o Tab para voltar")
+		+ ("      ·      %s jogar de novo" % Config.tecla("restart") if _fim else "      ·      solte o %s para voltar" % Config.tecla("placar"))
 
 
 func _linha(ln: Dictionary, l: Dictionary, i: int, t: int) -> void:
 	var u: Unit = l.unit
 	var vivo := is_instance_valid(u) and u.alive
 	var jogador: bool = l.jogador
-	var sb := StyleBoxFlat.new()
-	var cor_time := Estilo.AZUL if t == Config.TEAM_BLUE else Estilo.VERMELHO
-	sb.bg_color = Color(cor_time, 0.10 if i % 2 == 0 else 0.04)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 2
-	if jogador:
-		sb.bg_color = Color(Estilo.OURO, 0.22)
-		sb.border_color = Estilo.OURO
-		sb.set_border_width_all(2)
-	(ln.painel as PanelContainer).add_theme_stylebox_override("panel", sb)
+	# Revisão 3d (UI-14): as caixas das linhas nascem uma vez; antes era um
+	# StyleBoxFlat novo por linha a cada 0,25 s.
+	var chave := "j" if jogador else "%d%d" % [t, i % 2]
+	if not _caixas.has(chave):
+		_caixas[chave] = Estilo.caixa(Color(Estilo.OURO, 0.22), Estilo.OURO, 4, 0) if jogador \
+				else Estilo.caixa(Color(Estilo.cor_time(t), 0.10 if i % 2 == 0 else 0.04), Color(0, 0, 0, 0), 4, 0)
+		(_caixas[chave] as StyleBoxFlat).content_margin_left = 2
+	var painel := ln.painel as PanelContainer
+	if painel.get_theme_stylebox("panel") != _caixas[chave]:
+		painel.add_theme_stylebox_override("panel", _caixas[chave])
 	var celulas: Array[Label] = ln.celulas
 	var cor := Estilo.TEXTO if vivo else Estilo.TEXTO_FRACO
 	for k in COLUNAS.size():
@@ -263,7 +264,7 @@ func _linha(ln: Dictionary, l: Dictionary, i: int, t: int) -> void:
 			"pontos":
 				txt = _milhar(int(l.pontos))
 			"obra_s":
-				txt = "%ds" % int(l.obra_s) if l.obra_s >= 1.0 else "–"
+				txt = "%d s" % int(l.obra_s) if l.obra_s >= 1.0 else "–"
 			"_masc":
 				var m := int(l.capturas + l.roubos + l.resgates)
 				txt = str(m) if m > 0 else "–"

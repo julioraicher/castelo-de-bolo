@@ -35,9 +35,9 @@ var _madeira_label: Label
 var _madeira_visto := -1
 var _carregando_label: Label  # "CARREGANDO 1/1" com tora nos braços
 var _hint_box: PanelContainer
-var _hint_a: Label
-var _hint_key: PanelContainer
-var _hint_b: Label
+var _hint_h: HBoxContainer
+var _hint_txt := "-"
+static var _re_tecla: RegEx
 var _big: Label
 var _multi: Label
 var _multi_pts: Label
@@ -84,13 +84,13 @@ func _ready() -> void:
 	# Ajuda (canto superior direito; o inferior direito é do minimapa).
 	var help := HBoxContainer.new()
 	help.add_theme_constant_override("separation", 8)
-	help.add_child(Estilo.tecla("Esc", Estilo.T_MIN + 1))
-	help.add_child(Estilo.rotulo("pausa e controles", Estilo.T_MIN + 1, Estilo.TEXTO, Estilo.CORPO))
+	help.add_child(Estilo.tecla(Config.tecla("pause"), Estilo.T_PEQUENO))
+	help.add_child(Estilo.rotulo("pausa e controles", Estilo.T_PEQUENO, Estilo.TEXTO, Estilo.CORPO))
 	root.add_child(help)
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 	help.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
-	# Canto superior esquerdo: abates e quedas do jogador, FPS embaixo.
+	# Canto superior esquerdo: abates e mortes do jogador (do Placar), FPS embaixo.
 	var canto := VBoxContainer.new()
 	canto.add_theme_constant_override("separation", 6)
 	canto.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -111,7 +111,7 @@ func _ready() -> void:
 	kd_h.add_child(sep)
 	_quedas = Estilo.rotulo("0", Estilo.T_GRANDE, Estilo.TEXTO, Estilo.NUMERO)
 	kd_h.add_child(_quedas)
-	kd_h.add_child(Estilo.rotulo("quedas", Estilo.T_MIN, Estilo.TEXTO_FRACO, Estilo.CORPO))
+	kd_h.add_child(Estilo.rotulo("mortes", Estilo.T_MIN, Estilo.TEXTO_FRACO, Estilo.CORPO))
 	for l in kd_h.get_children():
 		if l is Label:
 			(l as Label).size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -120,7 +120,7 @@ func _ready() -> void:
 	canto.add_child(_fps)
 
 	# Mensagem grande: faixa de cima, logo abaixo do placar (o centro é da briga).
-	_big = Estilo.aviso("", 50, Estilo.TEXTO)
+	_big = Estilo.aviso("", Estilo.T_AVISO, Estilo.TEXTO)
 	_big.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_big.custom_minimum_size = Vector2(1100, 140)
 	_big.position = Vector2(-550, 96)
@@ -130,7 +130,7 @@ func _ready() -> void:
 	root.add_child(_big)
 	# Letreiro do multikill (Ciclo 2.25, quiz: "letreiro dourado"): embaixo do
 	# relógio, só para quem fez. Brilho = sombra dourada larga atrás da letra.
-	_multi = Estilo.aviso("", 54, Estilo.OURO_CLARO)
+	_multi = Estilo.aviso("", Estilo.T_TITULO, Estilo.OURO_CLARO)
 	_multi.label_settings.shadow_color = Color(Estilo.OURO, 0.55)
 	_multi.label_settings.shadow_size = 18
 	_multi.label_settings.shadow_offset = Vector2.ZERO
@@ -141,7 +141,7 @@ func _ready() -> void:
 	_multi.modulate.a = 0.0
 	_multi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_multi)
-	_multi_pts = Estilo.aviso("", 26, Estilo.TEXTO)
+	_multi_pts = Estilo.aviso("", Estilo.T_SUBTITULO, Estilo.TEXTO)
 	_multi_pts.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_multi_pts.custom_minimum_size = Vector2(400, 34)
 	_multi_pts.position = Vector2(-200, 316)
@@ -288,12 +288,12 @@ func _build_placar(root: Control) -> void:
 			var meio := VBoxContainer.new()
 			meio.alignment = BoxContainer.ALIGNMENT_CENTER
 			meio.add_theme_constant_override("separation", -4)
-			var vs := Estilo.rotulo("VS", 30, Estilo.OURO, Estilo.NUMERO)
+			var vs := Estilo.rotulo("VS", Estilo.T_GRANDE, Estilo.OURO, Estilo.NUMERO)
 			vs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			vs.custom_minimum_size = Vector2(86, 0)
 			meio.add_child(vs)
 			_relogio = vs
-			var meta := Estilo.rotulo("até %d" % Config.cfg.score_to_win, Estilo.T_MIN, Estilo.TEXTO_FRACO, Estilo.CORPO)
+			var meta := Estilo.rotulo("ATÉ %d" % Config.cfg.score_to_win, Estilo.T_MIN, Estilo.TEXTO_FRACO, Estilo.CORPO)
 			meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			meio.add_child(meta)
 			_relogio_meta = meta
@@ -316,7 +316,7 @@ func _placa(team: int) -> PanelContainer:
 	var nome := VBoxContainer.new()
 	nome.alignment = BoxContainer.ALIGNMENT_CENTER
 	nome.add_theme_constant_override("separation", 2)
-	var titulo := Estilo.rotulo(Config.TEAM_NAMES[team].to_upper(), 24, c, Estilo.NUMERO)
+	var titulo := Estilo.rotulo(Config.TEAM_NAMES[team].to_upper(), Estilo.T_SUBTITULO, c, Estilo.NUMERO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if team == 0 else HORIZONTAL_ALIGNMENT_LEFT
 	nome.add_child(titulo)
 	var pips := HBoxContainer.new()
@@ -328,7 +328,7 @@ func _placa(team: int) -> PanelContainer:
 		pips.add_child(i)
 		_pips[team].append(i)
 	nome.add_child(pips)
-	var num := Estilo.titulo("0", 54, Estilo.TEXTO)
+	var num := Estilo.titulo("0", Estilo.T_TITULO, Estilo.TEXTO)
 	num.custom_minimum_size = Vector2(44, 0)
 	_placar.append(num)
 	if team == 0:
@@ -359,7 +359,7 @@ func _chip(team: int) -> PanelContainer:
 	dono.name = "Dono"
 	v.add_child(dono)
 	_chip_dono.append(dono)
-	var estado := Estilo.rotulo("", 20, Estilo.TEXTO, Estilo.NUMERO)
+	var estado := Estilo.rotulo("", Estilo.T_TEXTO, Estilo.TEXTO, Estilo.NUMERO)
 	v.add_child(estado)
 	_chip_estado.append(estado)
 	var peso_row := HBoxContainer.new()
@@ -367,7 +367,6 @@ func _chip(team: int) -> PanelContainer:
 	peso_row.add_child(Icone.novo("espirito", Estilo.COR_ESPIRITO, 14))
 	var peso := Estilo.barra(Estilo.COR_ESPIRITO, Vector2(110, 7))
 	peso.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	peso.tooltip_text = "Peso da máscara (espíritos presos)"
 	peso_row.add_child(peso)
 	v.add_child(peso_row)
 	_peso.append(peso)
@@ -403,9 +402,9 @@ func _build_jogador(root: Control) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
 	h.add_child(v)
-	_class_label = Estilo.rotulo("Recruta", Estilo.T_GRANDE + 2, Estilo.TEXTO, Estilo.TITULO)
+	_class_label = Estilo.rotulo("Recruta", Estilo.T_BOTAO, Estilo.TEXTO, Estilo.TITULO)
 	v.add_child(_class_label)
-	_status_label = Estilo.rotulo("", Estilo.T_PEQUENO + 1, Estilo.FANTASMA, Estilo.NUMERO)
+	_status_label = Estilo.rotulo("", Estilo.T_APOIO, Estilo.FANTASMA, Estilo.NUMERO)
 	v.add_child(_status_label)
 	# Rastro (Ciclo 2.26): uma barra branca por baixo; a de vida vai por cima
 	# com fundo vazio, então o branco aparece só no pedaço que o golpe tirou.
@@ -415,7 +414,7 @@ func _build_jogador(root: Control) -> void:
 	_hp_bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
 	_hp_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_hp_rastro.add_child(_hp_bar)
-	_hp_text = Estilo.rotulo("", 17, Estilo.TEXTO, Estilo.NUMERO, 4)
+	_hp_text = Estilo.rotulo("", Estilo.T_PEQUENO, Estilo.TEXTO, Estilo.NUMERO, 4)
 	_hp_text.label_settings.shadow_offset = Vector2(0, 1)
 	_hp_text.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -428,7 +427,7 @@ func _build_jogador(root: Control) -> void:
 	_power_bar = Estilo.barra(Estilo.COR_CHI, Vector2(170, 10))
 	_power_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	chi_row.add_child(_power_bar)
-	_power_key = Estilo.tecla("E", Estilo.T_PEQUENO + 2)
+	_power_key = Estilo.tecla(Config.tecla("power"), Estilo.T_APOIO)
 	chi_row.add_child(_power_key)
 	_power_label = Estilo.rotulo("", Estilo.T_PEQUENO, Estilo.TEXTO, Estilo.NUMERO)
 	chi_row.add_child(_power_label)
@@ -439,7 +438,7 @@ func _build_jogador(root: Control) -> void:
 	_super_bar = Estilo.barra(Estilo.COR_SUPER, Vector2(170, 10))
 	_super_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_super_row.add_child(_super_bar)
-	_super_key = Estilo.tecla("R", Estilo.T_PEQUENO + 2)
+	_super_key = Estilo.tecla(Config.tecla("super"), Estilo.T_APOIO)
 	_super_row.add_child(_super_key)
 	_super_label = Estilo.rotulo("", Estilo.T_PEQUENO, Estilo.TEXTO, Estilo.NUMERO)
 	_super_row.add_child(_super_label)
@@ -450,7 +449,7 @@ func _build_jogador(root: Control) -> void:
 	_quick_bar = Estilo.barra(Estilo.COR_Q, Vector2(170, 8))
 	_quick_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_quick_row.add_child(_quick_bar)
-	_quick_row.add_child(Estilo.tecla("Q", Estilo.T_PEQUENO + 2))
+	_quick_row.add_child(Estilo.tecla(Config.tecla("quick"), Estilo.T_APOIO))
 	_quick_label = Estilo.rotulo("", Estilo.T_PEQUENO, Estilo.COR_Q, Estilo.NUMERO)
 	_quick_row.add_child(_quick_label)
 
@@ -480,15 +479,9 @@ func _build_dica(root: Control) -> void:
 	_hint_box.add_theme_stylebox_override("panel", Estilo.placa())
 	_hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_hint_box)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	_hint_box.add_child(h)
-	_hint_a = Estilo.rotulo("", Estilo.T_MEDIO + 1, Estilo.TEXTO, Estilo.CORPO)
-	_hint_key = Estilo.tecla("F", Estilo.T_MEDIO - 1)
-	_hint_b = Estilo.rotulo("", Estilo.T_MEDIO + 1, Estilo.TEXTO, Estilo.CORPO)
-	h.add_child(_hint_a)
-	h.add_child(_hint_key)
-	h.add_child(_hint_b)
+	_hint_h = HBoxContainer.new()
+	_hint_h.add_theme_constant_override("separation", 8)
+	_hint_box.add_child(_hint_h)
 	_hint_box.visible = false
 	_hint_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 22)
 	_hint_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -555,7 +548,7 @@ func abrir_escolha(of: Oficina, cb: Callable, heroi := false) -> void:
 	var teclas := " / ".join(range(1, _escolha_n + 1).map(func(k): return str(k)))
 	if heroi:
 		_escolha_titulo.text = "Nível 6 de %s: escolha o herói raro" % of.base.display_name
-		_escolha_rodape.text = "Clique num herói (ou %s). Um chapéu só no pavilhão: volta 20 s depois que o herói sai de campo." % teclas
+		_escolha_rodape.text = "Clique num herói (ou %s). Um chapéu só no pavilhão: volta %s depois que o herói sai de campo." % [teclas, Estilo.seg(PaginaClasses.cfg_heroi_retorno(), 0)]
 	else:
 		_escolha_titulo.text = "Casa de %s: escolha o caminho" % of.base.display_name
 		_escolha_rodape.text = "Clique num caminho (ou %s). O outro fica selado até o fim." % teclas
@@ -706,7 +699,7 @@ func _atualizar_relogio(game: Game, pulso: float) -> void:
 	var resta := game.tempo_restante()
 	if resta == INF and game.morte_subita < 0.0:
 		_relogio.text = "VS"
-		_relogio_meta.text = "até %d" % Config.cfg.score_to_win
+		_relogio_meta.text = "ATÉ %d" % Config.cfg.score_to_win
 		return
 	var cor := Estilo.OURO
 	if game.morte_subita >= 0.0:
@@ -722,7 +715,7 @@ func _atualizar_relogio(game: Game, pulso: float) -> void:
 	else:
 		var s := int(ceil(resta))
 		_relogio.text = "%d:%02d" % [s / 60, s % 60]
-		_relogio_meta.text = "MÁSCARAS LEVES" if game.mascaras_leves else "até %d pontos" % Config.cfg.score_to_win
+		_relogio_meta.text = "MÁSCARAS LEVES" if game.mascaras_leves else "ATÉ %d" % Config.cfg.score_to_win
 		if resta <= 60.0:
 			cor = Estilo.PERIGO.lerp(Estilo.OURO_CLARO, pulso * 0.6)
 	_cor_texto(_relogio, cor)
@@ -748,13 +741,13 @@ func update_state(game: Game) -> void:
 		var cor := Estilo.TEXTO
 		match p.state:
 			Princess.State.HOME:
-				txt = "No castelo" if minha else "No castelo deles"
+				txt = "NO CASTELO" if minha else "NO CASTELO DELES"
 				cor = Estilo.TEXTO_FRACO
 			Princess.State.CARRIED:
-				txt = "ROUBADA!" if minha else "Com o seu time!"
-				cor = Estilo.PERIGO if minha else Estilo.CIANO
+				txt = "ROUBADA!" if minha else "COM SEU TIME!"
+				cor = Estilo.PERIGO if minha else Estilo.cor_time(_meu_time)
 			_:
-				txt = "Caída no chão!"
+				txt = "NO CHÃO!"
 				cor = Estilo.OURO
 		_chip_estado[team].text = txt
 		_cor_texto(_chip_estado[team], cor)
@@ -763,16 +756,20 @@ func update_state(game: Game) -> void:
 
 	# Cartão do jogador.
 	var time_cor := Estilo.cor_time(u.team)
-	if _abates.text != str(game.abates_jogador):
-		_abates.text = str(game.abates_jogador)
-	if _quedas.text != str(game.quedas_jogador):
-		_quedas.text = str(game.quedas_jogador)
+	# Revisão 3d (UI-17): os mesmos números da coluna do Tab (Placar).
+	var tab := game.placar.linha(u)
+	var ab := str(int(tab.get("abates", 0.0)))
+	var mo := str(int(tab.get("mortes", 0.0)))
+	if _abates.text != ab:
+		_abates.text = ab
+	if _quedas.text != mo:
+		_quedas.text = mo
 	var disco: StyleBoxFlat = _retrato.get_theme_stylebox("panel")
 	if disco.bg_color != u.stats.hat_color.darkened(0.55):  # mexer no StyleBox redesenha o painel
 		disco.bg_color = u.stats.hat_color.darkened(0.55)
 		disco.border_color = Estilo.OURO
 	_icone_papel.mudar(Icone.do_papel(u.stats), u.stats.hat_color.lightened(0.35))
-	_class_label.text = u.stats.display_name if u.alive else ("Caído" if game.reanimar and game.reanimar.pode_reanimar(u) else "Renascendo...")
+	_class_label.text = u.stats.display_name if u.alive else ("CAÍDO" if game.reanimar and game.reanimar.pode_reanimar(u) else "RENASCENDO…")
 	var ratio := u.hp_ratio()
 	_hp_bar.value = ratio * 100.0
 	_hp_rastro.value = maxf(u.hp_rastro, ratio) * 100.0 if u.alive else 0.0
@@ -828,7 +825,7 @@ func update_state(game: Game) -> void:
 				_quick_label.text += " ×%d" % maxi(u.cargas_q, 0)
 			_quick_row.modulate = Color.WHITE
 		else:
-			_quick_label.text = "%.1f s" % u.quick_restante()
+			_quick_label.text = Estilo.seg(u.quick_restante())
 			_quick_row.modulate = Color(1, 1, 1, 0.6)
 		if u.stats.carga_estatica:  # Kaminari-kozō: a carga que o próximo golpe solta
 			_quick_label.text += ("  ·  carga %d%%" % int(u.carga * 100.0)) if u.carga < 1.0 else "  ·  CARGA CHEIA"
@@ -869,23 +866,33 @@ func _cor_texto(l: Label, cor: Color) -> void:
 
 
 ## Dica com tecla: o primeiro "[X]" do texto vira uma tecla desenhada.
+## Dica do rodapé. Cada "[X]" do texto vira uma tecla desenhada (revisão 3d,
+## UI-09: todas, não só a primeira).
 func set_hint(text: String) -> void:
 	_hint_box.visible = text != ""
+	if text == _hint_txt:
+		return
+	_hint_txt = text
+	text = Config.teclas(text)
+	for c in _hint_h.get_children():
+		c.queue_free()
+		_hint_h.remove_child(c)
 	if text == "":
 		return
-	var a := text.find("[")
-	var b := text.find("]", a)
-	if a >= 0 and b > a:
-		_hint_a.text = text.substr(0, a).strip_edges().trim_suffix("(").strip_edges()
-		(_hint_key.get_child(0) as Label).text = text.substr(a + 1, b - a - 1)
-		_hint_b.text = text.substr(b + 1).strip_edges().trim_suffix(")").strip_edges()
-		_hint_key.visible = true
-	else:
-		_hint_a.text = text
-		_hint_b.text = ""
-		_hint_key.visible = false
-	_hint_a.visible = _hint_a.text != ""
-	_hint_b.visible = _hint_b.text != ""
+	if _re_tecla == null:
+		_re_tecla = RegEx.create_from_string("\\[([^\\]]+)\\]")
+	var pos := 0
+	for m in _re_tecla.search_all(text):
+		_hint_texto(text.substr(pos, m.get_start() - pos))
+		_hint_h.add_child(Estilo.tecla(m.get_string(1), Estilo.T_TEXTO))
+		pos = m.get_end()
+	_hint_texto(text.substr(pos))
+
+
+func _hint_texto(t: String) -> void:
+	t = t.strip_edges()
+	if t != "":
+		_hint_h.add_child(Estilo.rotulo(t, Estilo.T_MEDIO, Estilo.TEXTO, Estilo.CORPO))
 
 
 ## Barra de força da catapulta (0..1) no centro, embaixo do aviso; < 0 esconde.
@@ -898,7 +905,7 @@ func catapulta_forca(frac: float) -> void:
 		_cat_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_cat_box.alignment = BoxContainer.ALIGNMENT_CENTER
 		add_child(_cat_box)
-		var r := Estilo.rotulo("FORÇA  ·  [F] lançar", Estilo.T_PEQUENO + 2, Estilo.OURO, Estilo.LETREIRO)
+		var r := Estilo.rotulo(Config.teclas("FORÇA  ·  [F] lançar"), Estilo.T_APOIO, Estilo.OURO, Estilo.LETREIRO)
 		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_cat_box.add_child(r)
 		_cat_bar = Estilo.barra(Estilo.OURO, Vector2(300, 16))
@@ -922,7 +929,7 @@ func reanimar_barra(frac: float, texto: String, cor: Color) -> void:
 		_rean_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_rean_box.alignment = BoxContainer.ALIGNMENT_CENTER
 		add_child(_rean_box)
-		_rean_txt = Estilo.rotulo("", Estilo.T_PEQUENO + 2, Estilo.OURO, Estilo.LETREIRO)
+		_rean_txt = Estilo.rotulo("", Estilo.T_APOIO, Estilo.OURO, Estilo.LETREIRO)
 		_rean_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_rean_box.add_child(_rean_txt)
 		_rean_bar = Estilo.barra(Estilo.OURO, Vector2(400, 14))
@@ -930,6 +937,7 @@ func reanimar_barra(frac: float, texto: String, cor: Color) -> void:
 	_rean_box.visible = frac >= 0.0
 	if frac < 0.0:
 		return
+	texto = Config.teclas(texto)
 	if _rean_txt.text != texto:
 		_rean_txt.text = texto
 	_rean_bar.value = clampf(frac, 0.0, 1.0) * 100.0
@@ -958,8 +966,29 @@ func multikill(nome: String, bonus: int, degrau: int) -> void:
 	_multi_tw.parallel().tween_property(_multi_pts, "modulate:a", 0.0, 0.35)
 
 
+## Aviso grande por tipo (revisão 3d, UI-15): cor e duração padrão num lugar
+## só. show_big fica para cor que vem do jogo (time, chapéu, assinatura).
+const AVISOS := {
+	"bom": [Estilo.OURO_CLARO, 1.4],       # deu certo: pegou, construiu, venceu
+	"destaque": [Estilo.OURO, 2.6],        # relógio e momentos da partida
+	"ruim": [Estilo.AVISO_RUIM, 1.6],      # não pode, falta, perdeu
+	"perigo": [Estilo.PERIGO, 2.6],        # máscara roubada, morte súbita
+	"info": [Estilo.AVISO_INFO, 2.0],      # explicação de regra ou poder
+	"neutro": [Estilo.TEXTO_FRACO, 1.0],
+	"heroi": [Estilo.OURO_CLARO, 1.4],
+	"chi": [Estilo.COR_CHI, 1.4],
+	"super": [Estilo.COR_SUPER, 1.6],
+	"espirito": [Estilo.COR_ESPIRITO, 1.2],
+}
+
+
+func aviso(tipo: String, text: String, duracao := -1.0) -> void:
+	var t: Array = AVISOS.get(tipo, AVISOS.info)
+	show_big(text, t[0], duracao if duracao > 0.0 else t[1])
+
+
 func show_big(text: String, color := Color.WHITE, duration := 2.2) -> void:
-	_big.text = text.to_upper()
+	_big.text = Config.teclas(text).to_upper()
 	var ls := _big.label_settings
 	ls.font_color = color
 	if _big_tween:

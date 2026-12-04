@@ -1,7 +1,7 @@
 class_name Tutorial
 extends VBoxContainer
-## Seção "Como jogar" do menu: abas Objetivo, Madeira, Oficinas, Torreta,
-## Catapulta e Luz e Sombra. Cada aba tem um clipe grande gravado do jogo
+## Seção "Como jogar" do menu: abas Objetivo, Madeira, Casas, Herói raro,
+## Torreta, Catapulta e Caminhos. Cada aba tem um clipe grande gravado do jogo
 ## (quadros JPG em assets/tutorial/<pasta>/00.jpg..., cenas roteirizadas de
 ## ClipeCenas) e no máximo 3 cartões curtos ao lado. Os quadros só carregam
 ## quando a aba abre (o navegador é fraco). Sem quadros, a aba mostra só o texto.
@@ -24,10 +24,10 @@ func _ready() -> void:
 	var cfg = Config.cfg
 	_aba("Objetivo", "objetivo", [
 		["mascara", Estilo.cor_time(0), "Roube a máscara",
-			"A Máscara Oni inimiga fica no pedestal do castelo deles. Chegue perto, aperte F e leve até o SEU pedestal. Primeiro a %d pontos vence." % cfg.score_to_win],
+			"A Máscara Oni inimiga fica no pedestal do castelo deles. Chegue perto, aperte [F] e leve até o SEU pedestal. Primeiro a %d pontos vence." % cfg.score_to_win],
 		["espirito", Estilo.FANTASMA, "Espíritos pesam",
 			"Chamas verdes nascem no meio do mapa. Leve até a sua máscara: cheia, ela pesa e o ladrão anda devagar. Abates também mandam almas, mas elas só enchem até %d%%." % roundi(cfg.alma_teto * 100.0)],
-		["mascara", Estilo.CIANO, "Escolte quem carrega",
+		["mascara", Estilo.AZUL, "Escolte quem carrega",
 			"Aliados colados em quem leva a máscara o deixam mais rápido (até +%d%% com %d). A seta dourada mostra onde está a máscara fora do pedestal." % [roundi((cfg.escolta_vel + cfg.escolta_vel_extra * (cfg.escolta_max - 1)) * 100.0), cfg.escolta_max]],
 		["recruta", Estilo.TEXTO_FRACO, "Caiu? Recomeça",
 			"Quem morre volta como Recruta no castelo. Pegue um chapéu no pátio para virar uma classe de novo."],
@@ -62,13 +62,13 @@ func _ready() -> void:
 		["martelo", Estilo.OURO, "Posto da raposa (%d madeiras)" % cfg.torreta_custo,
 			"Selo TORRETA no chão, na frente do castelo. Depois da 1ª casa, o Construtor leva madeira até lá e ergue uma besta encantada que atira no inimigo mais perto."],
 		["shuriken", Estilo.AZUL, "O escudo devolve",
-			"Defenda (botão direito) virado para o virote: ele volta e acerta a própria torreta. Para derrubar de vez, bata nela."],
+			"Defenda (clique direito) virado para o virote: ele volta e acerta a própria torreta. Para derrubar de vez, bata nela."],
 	])
 	_aba("Catapulta", "catapulta", [
 		["mascara", Estilo.VERMELHO, "Suba com F",
 			"Na base do seu castelo, F sobe na mão do Oni. A barra de força vai e volta; o ponto de queda aparece no chão e no minimapa."],
 		["chi", Estilo.OURO, "Meteoro de Chi",
-			"F de novo lança. Você voa sem levar dano e cai com dano e empurrão em volta (%d de dano, raio %.1f m)." % [roundi(cfg.catapulta_dano), cfg.catapulta_raio]],
+			"F de novo lança. Você voa sem levar dano e cai com dano e empurrão em volta (%d de dano, raio %s m)." % [roundi(cfg.catapulta_dano), Estilo.num(cfg.catapulta_raio)]],
 	])
 	var custos: PackedStringArray = []
 	for c in cfg.mago_nivel_custo:
@@ -147,7 +147,7 @@ func _aba(titulo: String, pasta: String, cartoes: Array) -> void:
 	lista.add_theme_constant_override("separation", 8)
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for c in cartoes:
-		lista.add_child(_cartao(c[0], c[1], c[2], c[3]))
+		lista.add_child(Estilo.cartao(c[2], c[1], c[3], c[0]))
 	# Rolagem: com muitos cartões (Caminhos) o último saía por baixo da moldura.
 	var rolagem := ScrollContainer.new()
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -158,27 +158,3 @@ func _aba(titulo: String, pasta: String, cartoes: Array) -> void:
 	_tabs.add_child(margem)
 
 
-## Cartão: ícone e título em cima, texto corrido embaixo.
-func _cartao(icone: String, cor: Color, titulo: String, texto: String) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Estilo.placa(Estilo.LACA_CLARA, Color(Estilo.OURO, 0.6), 8))
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	p.add_child(v)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
-	h.add_child(Icone.novo(icone, cor, 26))
-	# O título quebra linha: "NINJA DE SHURIKEN: ARQUEIRO YUMI OU KUSARIGAMA"
-	# empurrava o cartão para fora da moldura.
-	var tt := Estilo.rotulo(titulo.to_upper(), Estilo.T_MEDIO, cor, Estilo.NUMERO)
-	tt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tt.custom_minimum_size = Vector2(200, 0)
-	h.add_child(tt)
-	v.add_child(h)
-	var t := Estilo.rotulo(texto, Estilo.T_PEQUENO, Estilo.TEXTO)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size = Vector2(300, 0)
-	v.add_child(t)
-	return p

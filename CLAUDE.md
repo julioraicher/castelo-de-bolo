@@ -49,7 +49,7 @@ que importa = um `_check` em `tests/regras/<sistema>.gd`.
   - Para gerar/alterar .tres com sub-recursos, prefira um script `-s` com
     `ResourceSaver.save()` a editar o texto à mão; gerador de .tres carrega o
     arquivo existente e só troca o que gera.
-- Autoloads: `Config` (teclas, constantes, `CONTROLS`), `Settings` (preferências
+- Autoloads: `Config` (tabela `TECLAS` → InputMap, `controles()`, `tecla()`/`teclas()`, constantes), `Settings` (preferências
   em `user://configuracoes.cfg`, gravadas 0,4 s depois da última mudança e ao
   fechar), `Sfx`, `Rede`.
 - UI feita por código: `scripts/ui/hud.gd`, `scripts/ui/menus.gd` (navegação lateral:

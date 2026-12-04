@@ -169,7 +169,7 @@ func receber_tora(u: Unit) -> void:
 	Sfx.play("pickup", global_position, 0.05)
 	Fx.burst(_game, global_position + Vector3(0, 0.8, 0), Color(0.9, 0.7, 0.4), 8, 3.0)
 	if u.is_player:
-		_game.hud.show_big("+1 madeira na torreta  ·  faltam %d" % faltam(), Color(1, 0.8, 0.5), 0.9)
+		_game.hud.aviso("info", "+1 madeira na torreta  ·  faltam %d" % faltam(), 0.9)
 	_atualizar_label()
 
 

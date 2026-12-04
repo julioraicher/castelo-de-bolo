@@ -6,7 +6,6 @@ extends VBoxContainer
 ## para ela; o anfitrião (★) clica num amigo e depois numa vaga para movê-lo.
 ## Visual só com Estilo.* (mesma placa dos outros menus).
 
-const VERDE := Color(0.55, 0.95, 0.6)
 
 var _corpo: VBoxContainer
 var _aviso: Label
@@ -20,14 +19,14 @@ var _tit: Label
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 10)
-	_tit = Estilo.rotulo("JOGAR COM AMIGOS", 26, Estilo.TEXTO, Estilo.espacada(Estilo.NUMERO, 4))
+	_tit = Estilo.rotulo("JOGAR COM AMIGOS", Estilo.T_SUBTITULO, Estilo.TEXTO, Estilo.espacada(Estilo.NUMERO, 4))
 	_tit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_tit)
 	_corpo = VBoxContainer.new()
 	_corpo.add_theme_constant_override("separation", 10)
 	_corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(_corpo)
-	_aviso = _texto("", Estilo.T_PEQUENO, Estilo.OURO_CLARO)
+	_aviso = Estilo.texto("", Estilo.T_PEQUENO, Estilo.OURO_CLARO, true, 200.0)
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_aviso)
 	Rede.sala_mudou.connect(_montar)
@@ -60,12 +59,12 @@ func _montar() -> void:
 	_lista_lan = null
 	_tit.visible = not (Rede.online and not Rede.jogadores().is_empty())
 	if OS.get_name() == "Web":
-		_corpo.add_child(_texto("No navegador não dá para abrir nem entrar em sala (o navegador proíbe). Baixe o .exe da \"ultima-versao\" no GitHub para jogar com amigos.", Estilo.T_TEXTO, Estilo.TEXTO))
+		_corpo.add_child(Estilo.texto("No navegador não dá para abrir nem entrar em sala (o navegador proíbe). Baixe o .exe da \"ultima-versao\" no GitHub para jogar com amigos.", Estilo.T_TEXTO, Estilo.TEXTO, true, 200.0))
 		return
 	if Rede.online and not Rede.jogadores().is_empty():
 		_montar_sala()
 	elif Rede.online:
-		_corpo.add_child(_texto("Conectando...", Estilo.T_MEDIO, Estilo.TEXTO))
+		_corpo.add_child(Estilo.texto("Conectando…", Estilo.T_MEDIO, Estilo.TEXTO, true, 200.0))
 		_corpo.add_child(_botao("Cancelar", func(): Rede.sair()))
 	else:
 		_montar_entrada()
@@ -77,7 +76,7 @@ func _montar_entrada() -> void:
 	Rede.escutar_lan(_ativo)
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 10)
-	linha.add_child(_texto("Seu nome", Estilo.T_MEDIO, Estilo.OURO, false))
+	linha.add_child(Estilo.texto("Seu nome", Estilo.T_MEDIO, Estilo.OURO, false))
 	_nome = LineEdit.new()
 	_nome.text = Settings.nome_online if Settings.nome_online != "" else Rede.meu_nome
 	_nome.max_length = 14
@@ -88,16 +87,16 @@ func _montar_entrada() -> void:
 	var cartoes := HBoxContainer.new()
 	cartoes.add_theme_constant_override("separation", 12)
 	_corpo.add_child(cartoes)
-	var criar := _cartao("CRIAR SALA", Estilo.OURO)
-	criar.get_child(0).add_child(_texto("Você é o anfitrião: o jogo mostra um código para mandar no WhatsApp. Ninguém precisa instalar nada.", Estilo.T_PEQUENO, Estilo.TEXTO))
+	var criar := Estilo.cartao("CRIAR SALA", Estilo.OURO, "", "", Color(Estilo.OURO, 0.7))
+	criar.get_child(0).add_child(Estilo.texto("Você é o anfitrião: o jogo mostra um código para mandar no WhatsApp. Ninguém precisa instalar nada.", Estilo.T_PEQUENO, Estilo.TEXTO, true, 200.0))
 	var b_criar := _botao("Criar sala", func():
 		_salvar_nome()
 		Rede.criar_sala(_nome_ok()))
 	b_criar.custom_minimum_size = Vector2(0, 52)
 	criar.get_child(0).add_child(b_criar)
 	cartoes.add_child(criar)
-	var entrar := _cartao("ENTRAR", Estilo.AZUL)
-	entrar.get_child(0).add_child(_texto("Cole o código de 8 letras que o anfitrião mandou.", Estilo.T_PEQUENO, Estilo.TEXTO))
+	var entrar := Estilo.cartao("ENTRAR", Estilo.AZUL, "", "", Color(Estilo.AZUL, 0.7))
+	entrar.get_child(0).add_child(Estilo.texto("Cole o código de 8 letras que o anfitrião mandou.", Estilo.T_PEQUENO, Estilo.TEXTO, true, 200.0))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	_codigo = LineEdit.new()
@@ -110,7 +109,7 @@ func _montar_entrada() -> void:
 	entrar.get_child(0).add_child(h)
 	cartoes.add_child(entrar)
 
-	_corpo.add_child(_texto("SALAS NA SUA REDE", Estilo.T_MEDIO, Estilo.OURO, false))
+	_corpo.add_child(Estilo.texto("SALAS NA SUA REDE", Estilo.T_MEDIO, Estilo.OURO, false))
 	_lista_lan = VBoxContainer.new()
 	_lista_lan.add_theme_constant_override("separation", 6)
 	_corpo.add_child(_lista_lan)
@@ -119,7 +118,7 @@ func _montar_entrada() -> void:
 		_salvar_nome()
 		Rede.sala_teste(_nome_ok()))
 	_corpo.add_child(teste)
-	_corpo.add_child(_texto("O código liga os PCs direto (com cifra), sem abrir porta no roteador. Se mesmo assim não ligar (rede muito fechada dos dois lados): os dois instalam o Radmin VPN, entram na mesma rede e usam o mesmo código. Se o Windows perguntar do firewall, permita (privada e pública).", Estilo.T_MIN, Estilo.TEXTO_FRACO))
+	_corpo.add_child(Estilo.texto("O código liga os PCs direto (com cifra), sem abrir porta no roteador. Se mesmo assim não ligar (rede muito fechada dos dois lados): os dois instalam o Radmin VPN, entram na mesma rede e usam o mesmo código. Se o Windows perguntar do firewall, permita (privada e pública).", Estilo.T_MIN, Estilo.TEXTO_FRACO, true, 200.0))
 
 
 func _montar_lan() -> void:
@@ -128,17 +127,17 @@ func _montar_lan() -> void:
 	for c in _lista_lan.get_children():
 		c.queue_free()
 	if Rede.salas_lan.is_empty():
-		_lista_lan.add_child(_texto("Nenhuma ainda (procurando...)", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
+		_lista_lan.add_child(Estilo.texto("Nenhuma ainda (procurando…)", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
 		return
 	for ip in Rede.salas_lan:
 		var s: Dictionary = Rede.salas_lan[ip]
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
-		var t := _texto("Sala de %s  ·  %d/8  ·  %s" % [s.nome, s.n, ip], Estilo.T_TEXTO, Estilo.TEXTO, false)
+		var t := Estilo.texto("Sala de %s  ·  %d/%d  ·  %s" % [s.nome, s.n, Rede.VAGAS, ip], Estilo.T_TEXTO, Estilo.TEXTO, false)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(t)
 		if s.versao != Rede.versao():
-			h.add_child(_texto("versão diferente", Estilo.T_PEQUENO, Estilo.VERMELHO, false))
+			h.add_child(Estilo.texto("versão diferente", Estilo.T_PEQUENO, Estilo.VERMELHO, false))
 		else:
 			var alvo: String = s.codigo if s.get("codigo", "") != "" else ip
 			h.add_child(_botao("Entrar", func(): _entrar(alvo)))
@@ -175,33 +174,33 @@ func _montar_sala() -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 2)
 	topo.add_child(v)
-	v.add_child(_texto("Sala de %s" % dono, Estilo.T_GRANDE, Estilo.OURO, false))
+	v.add_child(Estilo.texto("Sala de %s" % dono, Estilo.T_GRANDE, Estilo.OURO, false))
 	var direita := VBoxContainer.new()
 	direita.add_theme_constant_override("separation", 6)
 	direita.alignment = BoxContainer.ALIGNMENT_CENTER
 	topo.add_child(direita)
 	if Rede.anfitriao:
 		var cod := Rede.codigo_internet
-		var linha := "Código: %s" % cod if cod != "" else "Código: (preparando...)" if Rede.upnp_texto.begins_with("Abrindo") or Rede.upnp_texto.begins_with("Ligando") else "Código da internet: indisponível"
-		v.add_child(_texto(linha, Estilo.T_MEDIO, Estilo.TEXTO, false))
+		var linha := "Código: %s" % cod if cod != "" else "Código: (preparando…)" if Rede.upnp_texto.begins_with("Abrindo") or Rede.upnp_texto.begins_with("Ligando") else "Código da internet: indisponível"
+		v.add_child(Estilo.texto(linha, Estilo.T_MEDIO, Estilo.TEXTO, false))
 		if not Rede.codigos_lan.is_empty():
 			var ips := PackedStringArray()
 			for ip in Rede.codigos_lan:
 				ips.append(ip)
-			v.add_child(_texto("Mesma rede / Radmin: %s" % "  ·  ".join(ips), Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
+			v.add_child(Estilo.texto("Mesma rede / Radmin: %s" % "  ·  ".join(ips), Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
 		if Rede.upnp_texto != "":
-			v.add_child(_texto(Rede.upnp_texto, Estilo.T_MIN, Estilo.TEXTO_FRACO))
+			v.add_child(Estilo.texto(Rede.upnp_texto, Estilo.T_MIN, Estilo.TEXTO_FRACO, true, 200.0))
 		var ajustes := HBoxContainer.new()
 		ajustes.add_theme_constant_override("separation", 8)
 		direita.add_child(ajustes)
-		ajustes.add_child(_texto("Tempo", Estilo.T_PEQUENO, Estilo.OURO, false))
+		ajustes.add_child(Estilo.texto("Tempo", Estilo.T_PEQUENO, Estilo.OURO, false))
 		var tempo := OptionButton.new()
 		for m in Rede.TEMPOS:
 			tempo.add_item("%d min" % m)
 		tempo.selected = maxi(0, Rede.TEMPOS.find(int(Rede.sala.get("tempo", Rede.tempo_padrao()))))
 		tempo.item_selected.connect(func(i: int): Rede.ajustar("tempo", Rede.TEMPOS[i]))
 		ajustes.add_child(tempo)
-		ajustes.add_child(_texto("Bots", Estilo.T_PEQUENO, Estilo.OURO, false))
+		ajustes.add_child(Estilo.texto("Bots", Estilo.T_PEQUENO, Estilo.OURO, false))
 		var dif := OptionButton.new()
 		for d in Settings.DIFFICULTIES:
 			dif.add_item(d)
@@ -218,8 +217,8 @@ func _montar_sala() -> void:
 				_aviso.text = "Código copiado: cole no WhatsApp."))
 		botoes.add_child(_botao("Embaralhar times", func(): Rede.embaralhar()))
 	else:
-		v.add_child(_texto("Clique numa vaga para ir para ela. Vaga vazia vira bot.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
-		direita.add_child(_texto("%d min  ·  bots %s" % [int(Rede.sala.get("tempo", Rede.tempo_padrao())), Settings.DIFFICULTIES[int(Rede.sala.get("dificuldade", 1))]], Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
+		v.add_child(Estilo.texto("Clique numa vaga para ir para ela. Vaga vazia vira bot.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
+		direita.add_child(Estilo.texto("%d min  ·  bots %s" % [int(Rede.sala.get("tempo", Rede.tempo_padrao())), Settings.DIFFICULTIES[clampi(int(Rede.sala.get("dificuldade", 1)), 0, Settings.DIFFICULTIES.size() - 1)]], Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
 
 	var colunas := HBoxContainer.new()
 	colunas.add_theme_constant_override("separation", 14)
@@ -234,7 +233,7 @@ func _montar_sala() -> void:
 	for p in Rede.jogadores():
 		pior = maxi(pior, int(Rede.jogadores()[p].get("ping", 0)))
 	var quadros := clampi(ceili(pior / 16.667) + 1, 2, 9)
-	var info := _texto("Atraso dos comandos: ~%d ms (rede local ≈ 33 ms). Quem cair vira bot." % roundi(quadros * 16.667), Estilo.T_MIN, Estilo.TEXTO_FRACO)
+	var info := Estilo.texto("Atraso dos comandos: ~%d ms (rede local ≈ 33 ms). Quem cair vira bot." % roundi(quadros * 16.667), Estilo.T_MIN, Estilo.TEXTO_FRACO, true, 200.0)
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	base.add_child(info)
@@ -260,13 +259,13 @@ func _coluna(t: int) -> PanelContainer:
 	v.add_theme_constant_override("separation", 3)
 	p.add_child(v)
 	var humanos := Rede.humanos_no_time(t)
-	v.add_child(_texto("%s  ·  %d %s + %d bots" % [Config.TEAM_NAMES[t].to_upper(), humanos, "pessoa" if humanos == 1 else "pessoas", Rede.VAGAS - humanos], Estilo.T_MEDIO, cor, false))
+	v.add_child(Estilo.texto("%s  ·  %d %s + %d %s" % [Config.TEAM_NAMES[t].to_upper(), humanos, "pessoa" if humanos == 1 else "pessoas", Rede.VAGAS - humanos, "bot" if Rede.VAGAS - humanos == 1 else "bots"], Estilo.T_MEDIO, cor, false))
 	for i in Rede.VAGAS:
 		var peer := Rede.peer_na_vaga(t, i)
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(0, 28)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_font_size_override("font_size", Estilo.T_PEQUENO)
 		if peer >= 0:
 			var j: Dictionary = Rede.jogadores()[peer]
 			var txt := "%s%s" % [j.nome, "  (anfitrião)" if peer == 1 else ""]
@@ -303,17 +302,6 @@ func _clicou(t: int, i: int, peer: int) -> void:
 
 # --- Peças ----------------------------------------------------------------------------
 
-func _cartao(titulo: String, cor: Color) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.add_theme_stylebox_override("panel", Estilo.placa(Estilo.LACA_CLARA, Color(cor, 0.7), 8))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	p.add_child(v)
-	v.add_child(Estilo.rotulo(titulo, 24, cor, Estilo.NUMERO))
-	return p
-
-
 func _botao(texto: String, acao: Callable) -> Button:
 	var b := Button.new()
 	b.text = texto
@@ -322,12 +310,3 @@ func _botao(texto: String, acao: Callable) -> Button:
 	return b
 
 
-func _texto(text: String, size: int, color := Color.WHITE, wrap := true) -> Label:
-	var l := Label.new()
-	l.text = text
-	if wrap:
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(200, 0)
-	l.label_settings = Estilo.ajustes(size, color, Estilo.CORPO, 2)
-	l.label_settings.shadow_color = Color(0, 0, 0, 0)
-	return l

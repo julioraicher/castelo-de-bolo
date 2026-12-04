@@ -96,7 +96,7 @@ static func pintar(ci: CanvasItem, tipo: String, cor: Color, c0: Vector2, r: flo
 			_poli(ci, c0, r, [Vector2(-0.75, -0.8), Vector2(-0.55, -0.8), Vector2(-0.55, -0.25), Vector2(-0.75, -0.25)], cor.lightened(0.4))
 		"recruta":
 			ci.draw_circle(_pp(c0, r, 0, 0.1), r * 0.7, cor)
-			_poli(ci, c0, r, [Vector2(-0.72, -0.2), Vector2(0.72, -0.2), Vector2(0.72, 0.05), Vector2(-0.72, 0.05)], Estilo.MAGENTA)
+			_poli(ci, c0, r, [Vector2(-0.72, -0.2), Vector2(0.72, -0.2), Vector2(0.72, 0.05), Vector2(-0.72, 0.05)], cor.darkened(0.45))  # faixa na cor do ícone (UI-25)
 			_poli(ci, c0, r, [Vector2(0.65, -0.15), Vector2(0.98, 0.15), Vector2(0.85, 0.3)], cor.lightened(0.3))
 		"losango":
 			var d := [Vector2(0, -0.9), Vector2(0.9, 0), Vector2(0, 0.9), Vector2(-0.9, 0)]

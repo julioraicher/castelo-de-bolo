@@ -91,7 +91,7 @@ entrou: o amigo é um `RedeBrain` que recebe as intenções pela rede.
 | Câmera mais longe | `config/game_config.tres` | `camera_offset` |
 | Trocar teclas | `scripts/autoload/config.gd` | `_setup_input()` e o texto em `CONTROLS` (aparece no menu e no [CONTROLES.md](CONTROLES.md)) |
 | Nova opção de configuração | `scripts/autoload/settings.gd` + `scripts/ui/menus.gd` | variável + `_linha(...)` em `_secao_config()` |
-| Clipe novo no Como jogar ou ficha de classe | `scripts/ui/clipe_cenas.gd` + `tools/clipes_tutorial.sh` | cena `_prep_X`/`_cena_X`; quadros em `assets/tutorial/X/` |
+| Clipe novo no Como jogar ou ficha de classe | `scripts/dev/clipe_cenas.gd` + `tools/clipes_tutorial.sh` | cena `_prep_X`/`_cena_X`; quadros em `assets/tutorial/X/` |
 | Mapa diferente | `config/mapas/rio_lanternas.tres` (gerado por `tools/gerar_mapa_rio.gd`) | tamanho, muralhas, torres e `middle_props` |
 | Classe ou herói novo | checklist completo em `docs/mapa-do-codigo.md` (o .tres é o começo; também corpo, assinatura, sons, casa, clipe e testes) |
 | Clima novo (ex.: neve) | copie `config/temas/luar.tres`, mude cores/modelos e adicione em `game_config.tres > themes` |
