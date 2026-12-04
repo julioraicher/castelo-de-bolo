@@ -4,6 +4,29 @@ Uma entrada por rodada de testes (mais nova em cima). Serve para a próxima
 conversa saber o que mudou sem reler o histórico.
 Entradas até o Ciclo 2.29b (2026-11-14) estão em `docs/changelog-antigo.md`.
 
+## Decisão 8: efeitos que brigavam com a direção (2026-12-04), Diretor Visual
+Decisão 8 da revisão completa de 2026-11-19 (FX-06, FX-07, FX-20 parte 1, FX-21, FX-26).
+Peça visível: **só entra na main com o ok do Julio na prancha** (princípio 13).
+Prancha antes/depois: `tools/prancha_decisao8.gd` + `tools/prancha_juntar.py`.
+Não muda regra de jogo.
+
+- **Selo Sombrio** (FX-06): a estrela de 5 pontas da marca no chão saiu (a assinatura
+  da Kitsune Sombria já desenha a dela); os 10 talismãs são o papel do atlas das
+  assinaturas, não caixas chapadas.
+- **Selo genérico** (FX-07): o selo do kit não desenha mais pentagrama por padrão
+  (`pontas = 0`); a Saideira do Predero usa a assinatura dele (capacete) no chão.
+- **Sem brilho aditivo** (FX-21): rastros, fitas e a bolha de escudo misturam a cor
+  (aditivo estourava em branco em cima de outro efeito).
+- **Anel de explosão** (FX-26): o toro chapado virou a onda pintada do kit (`Magia.onda`).
+- **Primitivas trocadas** (FX-20, 4 de 9): flechas da Chuva = a flecha do tiro (haste,
+  ponta e penas); minas em voo = a panela de pólvora; Ringue de sal = corda trançada
+  com papéis shide; lâmina de vento = faixa de energia girando.
+- Ficou para depois: shikigami, fios do casulo, orbe e haste da nota, cone-guia do
+  Construtor (resto do FX-20), FX-18, letreiros 3D (UI-16), mira por poder (UI-24).
+
+**O que testar**: Kitsune Sombria (R no modo teste), Yumi (chuva), Armadilheiro (campo
+minado), Sumotori (ringue), Yamabushi (lâmina), Predero (Saideira) e qualquer explosão.
+
 ## Revisão 3d: interface com uma regra só (2026-12-04), Diretor de Jogabilidade
 Lote 3d da revisão completa de 2026-11-19, intercalado como o Julio escolheu no quiz
 (pergunta 2: A). **Não muda regra de jogo**; muda pouco o visual (tamanhos de letra

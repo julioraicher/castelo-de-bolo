@@ -181,17 +181,6 @@ static func lasca(comp := 0.28, larg := 0.035) -> Mesh:
 		return b)
 
 
-static func anel() -> Mesh:
-	return _c("anel", func() -> Mesh:
-		var t := TorusMesh.new()
-		t.inner_radius = 0.9
-		t.outer_radius = 1.0
-		t.rings = 24
-		t.ring_segments = 3
-		t.material = mat_sprite(null, "anel", false, false)
-		return t)
-
-
 static func _gradiente(paradas: Array) -> Gradient:
 	var g := Gradient.new()
 	var offs := PackedFloat32Array()
@@ -303,7 +292,9 @@ static func fumaca(g: Node, pos: Vector3, cor: Color, n: int, tam: float, vida :
 
 
 static func anel_chao(g: Node, pos: Vector3, cor: Color, raio: float, vida := 0.35) -> void:
-	ps(g, pos + Vector3(0, 0.12, 0), anel(), cor, 1, vida, {"s0": raio, "curva": "cresce"})
+	# Decisão 8 (FX-26): a onda pintada do kit (Magia.onda) no lugar do toro
+	# chapado; o anel fixo no chão é o FxItens.anel_chao.
+	Magia.onda(g, pos, Magia.paleta_de(cor), raio, vida)
 
 
 ## Marca no chão que fica uns segundos (decalque como partícula: sem tween).
@@ -496,20 +487,13 @@ static func montar(p: Node3D, kind: String, time_cor: Color) -> Node3D:
 				ps(p, Vector3.ZERO, quad("fumaca", tex_fumaca()), Color(0.16, 0.06, 0.25, 0.8), 6, 0.4, {"one_shot": false, "esfera": 0.15, "s0": 0.35, "s1": 0.5, "curva": "encolhe", "ang1": 360.0, "local_pos": true})
 		"vento":
 			# Yamabushi: lâmina curva de vento (meia-lua achatada) com fita laranja.
-			corpo.mesh = _c("malha_vento", func() -> Mesh:
-				var t := TorusMesh.new()
-				t.inner_radius = 0.42
-				t.outer_radius = 0.55
-				t.rings = 16
-				t.ring_segments = 4
-				return t)
-			corpo.material_override = _c("mat_vento", func() -> StandardMaterial3D:
-				var m := StandardMaterial3D.new()
-				m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				m.albedo_color = Color(1.0, 0.92, 0.8, 0.85)
-				return m)
-			corpo.scale = Vector3(1.0, 0.12, 0.55)
+			# Decisão 8 (FX-20): faixa de energia do kit (Magia, paleta "vento")
+			# girando, no lugar do toro de cor chapada.
+			corpo.mesh = Magia.tubo(1.0, 0.0, 20, 2)
+			corpo.material_override = _c("mat_vento_magia", func() -> ShaderMaterial:
+				return Magia.mat("vento", {"escala": Vector2(3.0, 0.6), "rola": Vector2(2.5, -0.9), "forca": 0.85}))
+			corpo.scale = Vector3(0.55, 0.14, 0.32)
+			corpo.position.y = -0.07
 			p.add_child(corpo)
 			brilho_fixo(p, Vector3.ZERO, Color(1.0, 0.7, 0.35, 0.8), 0.7, false)
 			if rastro:
@@ -610,7 +594,7 @@ static func montar(p: Node3D, kind: String, time_cor: Color) -> Node3D:
 				arco.rotation = Vector3(0, 0, a + 0.6)
 				gira.add_child(arco)
 			if rastro:
-				_fita(p, Color(0.6, 0.8, 1.0, 0.55), 0.3, 1.5, true)
+				_fita(p, Color(0.6, 0.8, 1.0, 0.55), 0.3, 1.5)
 				ps(p, Vector3.ZERO, lasca(0.2, 0.03), Color(0.8, 0.9, 1.0), 6, 0.18, {"one_shot": false, "esfera": 0.25, "dir": Vector3.UP, "spread": 180.0, "v0": 2.0, "v1": 4.0, "alinha": true, "rampa": "pisca", "local_pos": true})
 		"garrafa":
 			# Predero: garrafa de cachaça girando de ponta-cabeça (FxObra).
@@ -636,7 +620,7 @@ static func _mat_olho() -> StandardMaterial3D:
 
 
 ## Brilho parado preso ao projétil (sem partícula): 1 quad billboard.
-static func brilho_fixo(parent: Node3D, pos: Vector3, cor: Color, tam: float, aditivo := true) -> MeshInstance3D:
+static func brilho_fixo(parent: Node3D, pos: Vector3, cor: Color, tam: float, aditivo := false) -> MeshInstance3D:  # decisão 8 (FX-21): mistura normal por padrão
 	var mi := MeshInstance3D.new()
 	mi.mesh = quad("brilho", tex_brilho(), aditivo)
 	mi.material_override = _c("mat_fixo_%s_%s" % [cor.to_html(), aditivo], func() -> StandardMaterial3D:
@@ -687,7 +671,7 @@ static func carregar(p: Node3D, kind: String) -> void:
 	var cor: Color = {"shuriken": COR_CIANO, "flecha": Color(1, 1, 1), "magia": COR_VAZIO, "chi": COR_OURO, "fogo": COR_RAPOSA, "bomba": Color(1.0, 0.6, 0.2)}.get(kind, Color.WHITE)
 	ps(p, Vector3.ZERO, quad("brilho", tex_brilho()), cor, 12, 0.35, {"one_shot": false, "esfera": 0.2, "s0": 0.3, "s1": 0.55, "curva": "encolhe", "local_pos": true})
 	if kind != "bomba" and kind != "magia":
-		_fita(p, Color(cor, 0.5), 0.5, 2.6, true)
+		_fita(p, Color(cor, 0.5), 0.5, 2.6)
 
 
 ## Quando o projétil some, o rastro solto fica no mundo e termina de sumir.

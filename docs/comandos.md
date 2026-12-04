@@ -57,6 +57,9 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path . $GL -- --tutorial=DIR
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . $GL -- --autoplay --sandbox --pisca=DIR
 # Prancha das finalizações (2.34):
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . $GL -- --prancha-finalizar=DIR
+# Prancha antes/depois da decisão 8 (rodar no commit antes e no depois, mesma semente):
+xvfb-run -a -s "-screen 0 1600x1400x24" godot --path . $GL -s tools/prancha_decisao8.gd -- DIR --sandbox --semente=7
+python3 tools/prancha_juntar.py DIR_ANTES DIR_DEPOIS saida.jpg "Título"
 # Regravar os clipes dos menus: tools/clipes_tutorial.sh [cena|classe:id ...]
 # Pacote dos clipes do navegador (o CI faz no export Web; o preset Web deixa assets/tutorial de fora):
 #   godot --headless --path . -s tools/pacote_clipes.gd -- build/web/clipes.pck

@@ -102,16 +102,11 @@ static func campo_minado(u: Unit, pontos: Array) -> void:
 	for k in pontos.size():
 		var alvo: Vector3 = pontos[k]
 		var n := FxBase.no(g, origem)
-		# Malha e material da panela divididos por todas as minas (antes um de
-		# cada por mina; revisão 3c, FX-22).
-		FxBase.malha(n, FxBase.cache("poder/mina_malha", func() -> SphereMesh:
-				var s := SphereMesh.new()
-				s.radius = 0.16
-				s.height = 0.32
-				s.radial_segments = 6
-				s.rings = 3
-				return s),
-				FxBase.cache("poder/mina_mat", func() -> Material: return Fx.unshaded(Color(0.12, 0.14, 0.1))))
+		# Decisão 8 (FX-20): voa a mesma panela de pólvora que fica no chão
+		# (FxItens.malha_mina, já guardada por cor), no lugar da bola escura.
+		var panela := FxBase.malha(n, FxItens.malha_mina(Config.team_color(u.team)), MalhaPintada.material(g))
+		panela.position.y = -0.14
+		panela.scale = Vector3.ONE * 0.75
 		Magia.fita(n, Vector3(0, -0.14, 0), Vector3(0, 0.14, 0), pal, 0.0, {"pontos": 8})
 		var atraso := 0.04 * k
 		var tw := n.create_tween()

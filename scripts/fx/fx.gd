@@ -179,7 +179,7 @@ static func bubble(color: Color) -> ShaderMaterial:
 
 const _BUBBLE_CODE := """
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled;
+render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;  // decisão 8 (FX-21): sem aditivo
 uniform vec4 tint : source_color;
 void fragment() {
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
