@@ -58,6 +58,8 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path . $GL -- --autoplay --sandbo
 # Prancha das finalizações (2.34):
 xvfb-run -a -s "-screen 0 1280x720x24" godot --path . $GL -- --prancha-finalizar=DIR
 # Regravar os clipes dos menus: tools/clipes_tutorial.sh [cena|classe:id ...]
+# Pacote dos clipes do navegador (o CI faz no export Web; o preset Web deixa assets/tutorial de fora):
+#   godot --headless --path . -s tools/pacote_clipes.gd -- build/web/clipes.pck
 #   (classe nova = id em tools/lib/classes.sh; quadros importam com perda, ~12 KB cada)
 ```
 

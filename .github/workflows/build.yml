@@ -80,6 +80,10 @@ jobs:
           grep -q "^const VERSAO := \"$v\"" scripts/rede/rede.gd || { echo "::error::VERSAO não foi trocada em rede.gd"; exit 1; }
           mkdir -p build/web build/windows build/linux
           ./godot --headless --path . --export-release "Web" build/web/index.html
+          # Clipes do Como jogar e das fichas num pacote à parte (AS-01): o navegador
+          # só baixa na 1ª vez que um clipe toca (scripts/ui/clipes_web.gd).
+          ./godot --headless --path . -s tools/pacote_clipes.gd -- build/web/clipes.pck
+          ls -la build/web
           ./godot --headless --path . --export-release "Windows" build/windows/CasteloDeBolo.exe
           ./godot --headless --path . --export-release "Linux" build/linux/CasteloDeBolo.x86_64
           ls build/windows

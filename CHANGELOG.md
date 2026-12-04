@@ -4,6 +4,24 @@ Uma entrada por rodada de testes (mais nova em cima). Serve para a próxima
 conversa saber o que mudou sem reler o histórico.
 Entradas até o Ciclo 2.29b (2026-11-14) estão em `docs/changelog-antigo.md`.
 
+## Clipes à parte no navegador (2026-12-04), Diretor de Jogabilidade: decisão 11 da revisão
+Decisão do Julio no quiz de 2026-12-04 (AS-01). **Só muda a versão do navegador.**
+Os clipes do Como jogar e das fichas eram metade do download (~24 MB de 50 MB) e o
+navegador baixava tudo antes do menu abrir. Agora o pacote inicial tem **26 MB** e os
+clipes vão num `clipes.pck` à parte, baixado na 1ª vez que um clipe toca (aparece
+"Carregando clipe..." no quadro por alguns segundos). O .exe não muda.
+Testado no Chromium: o menu abre, o Como jogar pede o pacote e o clipe toca.
+
+**Código**
+- `ClipesWeb` (`scripts/ui/clipes_web.gd`): baixa e carrega o pacote (uma vez por sessão);
+  `TutorialClipe` espera por ele no navegador. Sem internet, o quadro some.
+- `tools/pacote_clipes.gd` monta o pacote; o preset Web tem `assets/tutorial/*` no
+  `exclude_filter`; o CI gera `build/web/clipes.pck` (Pages e itch.io levam junto).
+
+**O que testar**
+- Navegador: o jogo abre mais rápido; Como jogar e Classes mostram "Carregando clipe..."
+  na 1ª vez e depois o clipe toca normal.
+
 ## Decisões da revisão (2026-12-04), Diretor de Jogabilidade: 7 regras escolhidas pelo Julio
 Quiz "As próximas ideias do jogo" (pergunta 3: "pode aplicar na main já"). Aplicado o
 recomendado do relatório de 2026-11-19 em cada decisão. **Muda o jogo**, de leve.
