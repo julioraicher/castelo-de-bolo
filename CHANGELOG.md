@@ -4,6 +4,40 @@ Uma entrada por rodada de testes (mais nova em cima). Serve para a próxima
 conversa saber o que mudou sem reler o histórico.
 Entradas até o Ciclo 2.29b (2026-11-14) estão em `docs/changelog-antigo.md`.
 
+## Ritmo e porrada no ouvido (2026-12-04), Diretor de Jogabilidade: pacote 1A do quiz
+Escolha do Julio no quiz "As próximas ideias do jogo" (pergunta 1: A). **Muda o jogo**:
+som de cada golpe e o fim da partida. Testes 1800/1800, partida, sincronia e rede ok.
+
+**Som**
+- **Golpe em camadas** (`Sfx.golpe`): todo golpe corpo a corpo que acerta toca o som
+  de antes + o **som da arma** (lâmina corta ou pancada surda, `ClassStats.som_arma`)
+  + um **baque** grave; o golpe forte ganha ainda um **estalo** seco. Só perto da
+  câmera (40 m), para a briga longe não virar ruído.
+- Pancada: Construtor, Ronin Oni, Sumotori, Shishimai, Recruta, Kappa e Komuso.
+  Os outros cortam.
+- **Abertura do R própria** para os 5 que repetiam som: Ninja de Shuriken
+  (redemoinho de lâminas), Construtor (três marteladas), Kitsune da Luz (sinos
+  subindo), Kitsune Sombria (sopro e rosnado), Samurai (katana saindo + taiko).
+- Sons: Kenney CC0 (baque, corte, pancada) e sintetizados em
+  `tools/sons/sintetizar_porrada.py` (estalo e aberturas, sem fonte externa).
+
+**Hora do Caos** (`cfg.hora_do_caos` = 120 s, `caos_chi_mult` = 2, `caos_espiritos_mult` = 2)
+- Nos **2 minutos finais** do relógio: letreiro "HORA DO CAOS!", **chi enche em dobro**,
+  **espíritos nascem em dobro** (metade do intervalo, o dobro no chão) e a **música
+  acelera um degrau** (1,06). A morte súbita sobe mais um (1,12, como antes).
+- Segue ligada na prorrogação e na morte súbita. O último minuto leve continua igual.
+- Online: a regra sai do relógio da partida (igual nos dois PCs) e entra no SINC.
+
+**Modo teste**
+- **[L]** já cai dentro da Hora do Caos (relógio a 1:10 do fim); **[M]** (morte
+  súbita) também abre a Hora do Caos.
+
+**O que testar**
+- Briga de perto: dá para ouvir a diferença entre lâmina e pancada? O golpe forte
+  "estala"? Algum som alto ou repetitivo demais?
+- Aperte R com Ninja de Shuriken, Construtor, Kitsunes e Samurai (sons novos).
+- Últimos 2 minutos: o caos se sente (chi voltando rápido, mais espíritos, música)?
+
 ## Clipes à parte no navegador (2026-12-04), Diretor de Jogabilidade: decisão 11 da revisão
 Decisão do Julio no quiz de 2026-12-04 (AS-01). **Só muda a versão do navegador.**
 Os clipes do Como jogar e das fichas eram metade do download (~24 MB de 50 MB) e o

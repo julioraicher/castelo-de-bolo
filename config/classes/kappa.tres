@@ -14,6 +14,7 @@ visible_meshes = PackedStringArray("Rogue_ArmLeft", "Rogue_ArmRight", "Rogue_Bod
 hat_color = Color(0.35, 0.88, 0.78, 1)
 hat_style = "prato"
 estilo_ninja = "_kappa"
+som_arma = "pancada"
 escala_cabeca = 0.58
 escala_extremidades = 1.3
 escala_modelo = 0.92
