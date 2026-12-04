@@ -33,14 +33,10 @@ a ideia sai daqui e entra no ROADMAP/CHANGELOG.
   (-15, 12), (9, -6), (-9, -12), (-12, 21) e alvos no pedestal "inalcançáveis".
 - **Ajuste dos poderes novos** depois do teste do Julio (dano, raio, recarga).
 
-- **Sensação de porrada, sobras** (o 2.26 fez rastro na barra, borda do golpe forte,
-  guarda que quebra e respingo de tinta; o 2.25 fez o multikill): som em camadas por
-  golpe (assobio + baque + estalo) e um som por arma; hoje é um "hit" só com tom variando.
 - **Escolhas do quiz de 2026-12-04** (thread "Escolher as próximas ideias do jogo";
   lista completa na pasta do projeto, `direcao/proximas-ideias-2026-12-04.md`):
-  próxima rodada = **"Ritmo e porrada no ouvido"** (som em camadas por golpe, um som
-  por arma, som de abertura do super por personagem, Hora do Caos completa com
-  música acelerando no fim); a revisão que falta (3d, 3f, 3g) entra intercalada,
+  **"Ritmo e porrada no ouvido"** FEITO em 2026-12-04 (golpe em camadas, som por
+  arma, abertura do R própria, Hora do Caos; ver CHANGELOG); a revisão que falta (3d, 3f, 3g) entra intercalada,
   um lote entre cada rodada de feature; rumo grande seguinte = **segundo mapa**
   (Bambuzal de Três Trilhas, com as peças do Rio).
 - **Replay + Desafio do dia** (ideia nova, 2026-12-04): o lockstep já grava a
@@ -85,9 +81,6 @@ a ideia sai daqui e entra no ROADMAP/CHANGELOG.
 - **Bonecos mais leves** (frente Visual, medido na Rodada 19): cada boneco tem
   ~11 mil triângulos com o contorno (16 = ~180 mil por quadro). LOD simples
   (versão de menos polígonos de longe) e contorno desligado na qualidade Mínima.
-- **Hora do Caos** (avaliado na Rodada 12, Jogabilidade): o relógio de 20 min e o
-  último minuto com máscaras leves já existem (Ciclo 2.31). Falta o resto: nos 2
-  últimos minutos, chi enche 2x, espíritos caem em dobro e a música acelera.
 - **Gatilhos de poder** (avaliado na Rodada 12; o SUPER na tecla R, Ciclo 2.8, já
   cobre "poder carregado por feito"): segundo poder por variação,
   carregado por um feito (3 abates sem morrer, roubar a máscara, terminar uma

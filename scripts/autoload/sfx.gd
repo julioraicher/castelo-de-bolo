@@ -32,8 +32,14 @@ const SOUNDS := ["swing", "hit", "shoot", "magic", "heal", "pickup", "hat", "eat
 	"kaminari_kozo_poder", "kaminari_kozo_super", "kaminari_kozo_final", "kaminari_choque", "kaminari_carga", "kaminari_trovao", "kaminari_relampago", "kaminari_tambor",
 	# Ciclo 2.32 (lote D): itens no chão, espírito e armadilhas: gerar_sons.py itens232.
 	"item_pocao", "item_escudo", "item_velocidade", "item_dano", "item_medidor", "item_cai",
-	"hitodama_pega", "hitodama_preso", "estrepe_arma", "estrepe_fisga", "mina_arma", "armadilha_some"]
-const POOL_SIZE := 32
+	"hitodama_pega", "hitodama_preso", "estrepe_arma", "estrepe_fisga", "mina_arma", "armadilha_some",
+	# Porrada no ouvido (2026-12-04): camadas do golpe (baque do corpo, estalo do forte,
+	# som da arma) e a abertura do R de quem ainda repetia som.
+	"baque", "estalo", "arma_corte", "arma_pancada",
+	"arqueiro_super", "construtor_super", "kitsune_luz_super", "kitsune_sombria_super", "samurai_super"]
+const POOL_SIZE := 48
+## Camadas extras do golpe só até esta distância da câmera (m): longe, só gastariam vozes.
+const CAMADAS_LONGE := 40.0
 
 const MAX_VARIACOES := 8
 
@@ -99,6 +105,19 @@ func play(sound: String, at: Vector3, pitch_jitter := 0.08, pitch := 1.0, volume
 	p.play()
 
 
+## Golpe de perto em camadas (2026-12-04, "porrada no ouvido"): o som da arma
+## (corte/pancada), o baque do corpo e, no golpe forte, o estalo. O "hit" e o
+## assobio ("swing") continuam onde estavam. Só som: não mexe em regra.
+func golpe(at: Vector3, arma: String, forte: bool) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam and cam.global_position.distance_to(at) > CAMADAS_LONGE:
+		return
+	play("arma_" + arma, at, 0.08, 0.9 if forte else 1.0, -2.0)
+	play("baque", at, 0.06, 0.85 if forte else 1.0, 0.0 if forte else -5.0)
+	if forte:
+		play("estalo", at, 0.05, 1.0, -1.0)
+
+
 func has(sound: String) -> bool:
 	return _streams.has(sound)
 
@@ -109,10 +128,17 @@ func play_ui(sound: String) -> void:
 		_ui.play()
 
 
-## Morte súbita: a mesma música, um pouco mais rápida e aguda.
-func musica_tensa(liga: bool) -> void:
+## Fim de partida: a mesma música mais rápida e aguda em degraus.
+## 0 = normal, 1 = Hora do Caos (2026-12-04), 2 = morte súbita (Ciclo 2.25).
+const MUSICA_DEGRAUS := [1.0, 1.06, 1.12]
+
+func musica_nivel(n: int) -> void:
 	if _music:
-		_music.pitch_scale = 1.12 if liga else 1.0
+		_music.pitch_scale = maxf(_music.pitch_scale, MUSICA_DEGRAUS[clampi(n, 0, 2)]) if n > 0 else 1.0
+
+
+func musica_tensa(liga: bool) -> void:
+	musica_nivel(2 if liga else 0)
 
 
 func start_music() -> void:

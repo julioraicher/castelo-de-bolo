@@ -53,6 +53,8 @@ var morte_subita := -1.0
 ## Ciclo 2.31: último minuto (GameConfig.ultimo_minuto_leve) aberto: as duas
 ## máscaras sem peso até o fim (prorrogação e morte súbita inclusive).
 var mascaras_leves := false
+## Hora do Caos (2026-12-04): chi e espíritos em dobro no fim (abrir_hora_do_caos).
+var hora_caos := false
 var _relogio_teste := false  # modo teste: [L] liga o relógio a 1:10 do fim
 var decidido_no_placar := false
 var vencedor := -1
@@ -1022,6 +1024,32 @@ func mascara_leve() -> bool:
 	return mascaras_leves or morte_subita >= 0.0
 
 
+## Hora do Caos (pacote "Ritmo e porrada", 2026-12-04): chi em dobro
+## (Unit.add_power), espíritos em dobro (_spawn_cakes) e a música um degrau
+## mais rápida. Fica ligada até o fim (prorrogação e morte súbita incluídas).
+func abrir_hora_do_caos() -> void:
+	if hora_caos or game_over or Config.cfg.hora_do_caos <= 0.0:
+		return
+	hora_caos = true
+	_cake_t = minf(_cake_t, 0.5)
+	_log("hora do caos (t=%.0fs)" % tempo_partida)
+	if hud:
+		hud.show_big("HORA DO CAOS!\nChi e espíritos em dobro", Estilo.PERIGO, 2.6)
+	Sfx.play_ui("alarm")
+	Sfx.musica_nivel(1)
+	if camera:
+		camera.add_trauma(0.25)
+
+
+## Multiplicador de chi e de espíritos agora (1 fora da Hora do Caos).
+func mult_caos_chi() -> float:
+	return Config.cfg.caos_chi_mult if hora_caos else 1.0
+
+
+func mult_caos_espiritos() -> float:
+	return maxf(Config.cfg.caos_espiritos_mult, 0.1) if hora_caos else 1.0
+
+
 ## Último minuto (Ciclo 2.31, Julio): as duas máscaras soltam todo o peso.
 func abrir_ultimo_minuto() -> void:
 	if mascaras_leves or game_over:
@@ -1045,6 +1073,8 @@ func _relogio(delta: float) -> void:
 	if not relogio_ligado():
 		return
 	var resta := Config.cfg.tempo_limite - tempo_partida
+	if resta <= Config.cfg.hora_do_caos and not hora_caos:
+		abrir_hora_do_caos()
 	if resta <= Config.cfg.ultimo_minuto_leve and not mascaras_leves:
 		abrir_ultimo_minuto()
 	if resta > 0.0:
@@ -1091,6 +1121,7 @@ func _fim_por_tempo() -> void:
 func abrir_morte_subita() -> void:
 	if morte_subita >= 0.0 or game_over:
 		return
+	abrir_hora_do_caos()  # o modo teste pula direto para cá com [M]
 	morte_subita = 0.0
 	prorrogacao = -1.0
 	_tique_s = -1
@@ -1100,7 +1131,7 @@ func abrir_morte_subita() -> void:
 	if hud:
 		hud.show_big("MORTE SÚBITA!\nO primeiro ponto vence", Estilo.PERIGO, 3.2)
 	Sfx.play_ui("alarm")
-	Sfx.musica_tensa(true)
+	Sfx.musica_nivel(2)
 	if camera:
 		camera.add_trauma(0.35)
 
@@ -1140,9 +1171,10 @@ func _fim_no_placar() -> void:
 
 func _spawn_cakes(delta: float) -> void:
 	_cake_t -= delta
-	if _cake_t > 0.0 or cakes.size() >= Config.cfg.max_cakes:
+	var m := mult_caos_espiritos()
+	if _cake_t > 0.0 or cakes.size() >= int(round(Config.cfg.max_cakes * m)):
 		return
-	_cake_t = Config.cfg.cake_spawn_interval
+	_cake_t = Config.cfg.cake_spawn_interval / m
 	var c := Cake.new()
 	add_child(c)
 	c.global_position = arena.random_cake_spot()
@@ -1960,7 +1992,7 @@ func hash_estado() -> int:
 ## Online o anfitrião compara pedaço a pedaço para dizer ONDE a partida se
 ## separou (Ciclo 2.28d), e não só que se separou.
 func hash_partes() -> PackedInt64Array:
-	var r := PackedInt64Array([hash([score, madeira, Sorte.rng.state, units.size()])])
+	var r := PackedInt64Array([hash([score, madeira, Sorte.rng.state, units.size(), hora_caos, mascaras_leves])])
 	for u in units:
 		r.append(hash([u.global_position, u.hp, u.alive, u.power, u.team, u.stats.id]))
 	# Revisão 3b (IT-08): as estruturas também, um pedaço por tipo (PARTES_MUNDO).

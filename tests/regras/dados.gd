@@ -219,6 +219,7 @@ func _rio_sem_ilha() -> void:
 func _sons_proprios() -> void:
 	var sfx := get_node("/root/Sfx")
 	var vistos := {}
+	var supers := {}
 	for b: ClassStats in Config.cfg.hat_class_list:
 		var lista: Array = [b]
 		lista.append_array(b.caminhos)
@@ -229,8 +230,15 @@ func _sons_proprios() -> void:
 			vistos[c.som_poder] = c.display_name
 			if c.attack_kind != "melee" or c != b:
 				_check(sfx.has(c.som_golpe_final), "%s: som_golpe_final '%s' não carregou" % [c.display_name, c.som_golpe_final])
-			if c != b:
+			if c != b or c.som_super != "":
 				_check(sfx.has(c.som_super), "%s: som_super '%s' não carregou" % [c.display_name, c.som_super])
+			# Ritmo e porrada (2026-12-04): abertura do R própria e som da arma.
+			if c.som_super != "":
+				_check(not supers.has(c.som_super), "%s repete a abertura do R de %s" % [c.display_name, supers.get(c.som_super, "")])
+				supers[c.som_super] = c.display_name
+			_check(sfx.has("arma_" + c.som_arma), "%s: som da arma '%s' não carregou" % [c.display_name, c.som_arma])
+	for s in ["baque", "estalo", "arma_corte", "arma_pancada"]:
+		_check(sfx.has(s), "golpe em camadas: som '%s' não carregou" % s)
 
 
 ## Ciclo 2.20: toda peça do kit de magia nasce, anima e se libera sozinha

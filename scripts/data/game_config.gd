@@ -34,6 +34,13 @@ extends Resource
 ## ponto (mais a espera de uma máscara fora, como na prorrogação), vence o time
 ## com mais pontos no placar do Tab. 0 = sem morte súbita (empate direto).
 @export var morte_subita_tempo := 120.0
+## Hora do Caos (pacote "Ritmo e porrada", 2026-12-04, Julio): nos últimos
+## segundos do relógio o chi enche em dobro e os espíritos nascem em dobro
+## (metade do intervalo, o dobro no chão), e a música acelera um degrau. Segue
+## na prorrogação e na morte súbita. 0 = desligado.
+@export var hora_do_caos := 120.0
+@export var caos_chi_mult := 2.0
+@export var caos_espiritos_mult := 2.0
 
 @export_group("Princesa e bolo")
 ## Quanto cada bolo engorda a princesa (0 = magra, 1 = gordíssima).

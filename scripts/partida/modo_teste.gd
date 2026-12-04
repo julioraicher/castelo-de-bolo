@@ -310,5 +310,5 @@ func regras(hint: String) -> String:
 		elif hint == "" and game.player and game.player.alive:
 			for p in game.princesses:
 				if game.player.global_position.distance_to(p.home) < 9.0:
-					hint = "Modo teste: [M] morte súbita  ·  [L] último minuto do relógio  ·  [N] letreiro do multikill"
+					hint = "Modo teste: [M] morte súbita  ·  [L] fim do relógio (Hora do Caos)  ·  [N] letreiro do multikill"
 	return hint

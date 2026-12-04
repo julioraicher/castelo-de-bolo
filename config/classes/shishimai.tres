@@ -46,6 +46,7 @@ super_nome = "Festa da Vila"
 som_poder = "shishimai_poder"
 som_super = "shishimai_super"
 som_golpe_final = "shishimai_final"
+som_arma = "pancada"
 heroi = true
 anim_attack = "Unarmed_Melee_Attack_Punch_A"
 skill_desc = "Morde quem está na frente: aliado cura e ganha Sorte (próximo golpe dobrado); inimigo apanha e ganha Azar (o próximo golpe dele erra)."

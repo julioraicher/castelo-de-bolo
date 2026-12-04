@@ -270,10 +270,53 @@ func _placar() -> void:
 
 ## Ciclo 2.23: relógio (15 min no 2.24, 20 no 2.31). No zero, mais pontos vence
 ## e igual empata; máscara fora que decide estende a partida (prorrogação).
+## Hora do Caos (2026-12-04, Julio): nos últimos cfg.hora_do_caos segundos o
+## chi enche em dobro, os espíritos nascem em dobro e a música sobe um degrau.
+func _hora_do_caos() -> void:
+	game.hora_caos = false
+	var u = null
+	for x in game.units:
+		if x.alive and x._power_active_t <= 0.0 and x.stats.power != "nenhum":
+			u = x
+			break
+	game.tempo_partida = cfg.tempo_limite - cfg.hora_do_caos - 1.0
+	game._relogio(0.016)
+	_check(not game.hora_caos, "hora do caos: abriu cedo demais")
+	var normal := 0.0
+	if u:
+		u.power = 0.0
+		u.add_power(10.0)
+		normal = u.power
+	game._cake_t = 0.0
+	game._spawn_cakes(0.0)
+	_check(_perto(game._cake_t, cfg.cake_spawn_interval, 0.01), "espíritos: intervalo normal errado")
+	game.tempo_partida = cfg.tempo_limite - cfg.hora_do_caos + 1.0
+	game._relogio(0.016)
+	_check(game.hora_caos and not game.mascaras_leves, "hora do caos: deveria abrir sem soltar o peso das máscaras")
+	if u:
+		u.power = 0.0
+		u.add_power(10.0)
+		_check(normal > 0.0 and _perto(u.power, normal * cfg.caos_chi_mult, 0.01),
+			"hora do caos: chi deveria encher %.1fx (%.2f -> %.2f)" % [cfg.caos_chi_mult, normal, u.power])
+		u.power = 0.0
+	else:
+		_check(false, "hora do caos: nenhum boneco com chi para testar")
+	game._cake_t = 0.0
+	game._spawn_cakes(0.0)
+	_check(_perto(game._cake_t, cfg.cake_spawn_interval / cfg.caos_espiritos_mult, 0.01), "hora do caos: espíritos deveriam nascer em dobro")
+	_check(cfg.caos_chi_mult == 2.0 and cfg.caos_espiritos_mult == 2.0 and cfg.hora_do_caos == 120.0,
+		"hora do caos: Julio pediu chi 2x e espíritos 2x nos 2 min finais")
+	var sfx := get_node("/root/Sfx")
+	if sfx._music:
+		_check(_perto(sfx._music.pitch_scale, sfx.MUSICA_DEGRAUS[1], 0.001), "hora do caos: a música deveria subir um degrau")
+		sfx.musica_nivel(0)
+
+
 func _relogio() -> void:
 	_check(cfg.tempo_limite > 0.0 and game.relogio_ligado(), "relógio: deveria estar ligado na partida normal")
 	game.tempo_partida = cfg.tempo_limite - 30.0
 	_check(_perto(game.tempo_restante(), 30.0, 0.01), "relógio: tempo restante errado")
+	_hora_do_caos()
 	# Ciclo 2.31: último minuto = as duas máscaras leves; espírito e alma não pesam.
 	_check(cfg.tempo_limite == 1200.0, "relógio: a partida deveria ter 20 min (Julio, 2.31)")
 	game.tempo_partida = cfg.tempo_limite - cfg.ultimo_minuto_leve - 1.0

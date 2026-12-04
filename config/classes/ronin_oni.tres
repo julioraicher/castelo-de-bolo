@@ -42,6 +42,7 @@ power_name = "Fúria"
 som_poder = "ronin_oni_poder"
 som_super = "ronin_oni_super"
 som_golpe_final = "ronin_oni_final"
+som_arma = "pancada"
 power_radius = 4.0
 power_value = 20.0
 power_duration = 6.0

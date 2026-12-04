@@ -106,6 +106,12 @@ supers próprios em `Herois.super_proprio`), voo em `voo_heroi.gd`, bots em
 
 - Relógio de 20 min (2.31): último minuto com máscaras leves, prorrogação
   enquanto a máscara fora ainda empata ou vira (`tempo_limite`, `ultimo_minuto_leve`).
+- Hora do Caos (2026-12-04): `Game.abrir_hora_do_caos` (flag `hora_caos`, no SINC);
+  chi em `Unit.add_power` (`mult_caos_chi`), espíritos em `_spawn_cakes`
+  (`mult_caos_espiritos`), música em degraus `Sfx.musica_nivel`.
+- Golpe em camadas (2026-12-04): `Sfx.golpe(pos, arma, forte)` chamado de
+  `Unit.take_damage` (corpo a corpo sem elemento); arma = `ClassStats.som_arma`
+  (corte/pancada). Sons sintetizados: `tools/sons/sintetizar_porrada.py`.
 - Ochimusha, Shishimai, Jorogumo (2.27): estados em `Herois._tick_2_27`/`_apanhar_2_27`;
   reações entre elementos em `scripts/actors/reacoes.gd` (quem solta fogo/vento
   chama `Reacoes.em` no impacto); teia no chão = `scripts/items/teia.gd`. Painel do

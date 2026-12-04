@@ -215,6 +215,10 @@ extends Resource
 @export var som_poder := ""
 @export var som_super := ""
 @export var som_golpe_final := ""
+## Arma do golpe de perto (2026-12-04, "porrada no ouvido"): a camada do acerto que
+## diz o que bateu. corte = lâmina (katana, naginata, foice); pancada = pau, martelo,
+## punho, cabeça. Vazio = corte. Tiro e magia usam o som do projétil.
+@export_enum("corte", "pancada") var som_arma := "corte"
 
 @export_group("Cura (clérigo)")
 @export var heal_amount := 0.0

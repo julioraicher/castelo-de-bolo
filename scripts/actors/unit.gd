@@ -789,7 +789,7 @@ func add_power(amount: float) -> void:
 	var was_ready := power >= POWER_MAX
 	if stats.heroi:
 		amount /= maxf(Config.cfg.heroi_recarga_mult, 0.1)
-	power = minf(power + amount * (1.0 + Config.cfg.mago_bonus_chi * _nivel_mago()), POWER_MAX)
+	power = minf(power + amount * (1.0 + Config.cfg.mago_bonus_chi * _nivel_mago()) * (game.mult_caos_chi() if game else 1.0), POWER_MAX)
 	_power_idle = 0.0
 	if is_player and not was_ready and power >= POWER_MAX and stats.power != "nenhum":
 		Sfx.play_ui("power_ready")
@@ -1922,6 +1922,10 @@ func take_damage(amount: float, attacker: Unit, dir: Vector3, knock_mult := 1.0,
 			Respingo.em(game, global_position, dir, Config.team_color(team), clampf(amount / max_hp() * 5.0, 0.45, 1.0))
 		# Golpe forte soa mais grave (mais "massa"); acerto de longe, mais agudo.
 		Sfx.play("hit", global_position, 0.08, 0.82 if forte else (1.12 if not melee else 1.0), (2.0 if forte else 0.0) - (4.0 if elemento != "" else 0.0))
+		# Porrada no ouvido (2026-12-04): golpe de perto em camadas (arma, baque do
+		# corpo e, no forte, o estalo); o assobio é o "swing" do começo do golpe.
+		if melee and elemento == "":
+			Sfx.golpe(global_position, attacker.stats.som_arma if attacker and attacker.stats else "corte", forte)
 		if Projectile.SOM_ACERTO.has(elemento) and elemento != "bomba":
 			Sfx.play(Projectile.SOM_ACERTO[elemento], global_position, 0.1)
 	if melee:
