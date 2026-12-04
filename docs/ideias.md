@@ -36,6 +36,24 @@ a ideia sai daqui e entra no ROADMAP/CHANGELOG.
 - **Sensação de porrada, sobras** (o 2.26 fez rastro na barra, borda do golpe forte,
   guarda que quebra e respingo de tinta; o 2.25 fez o multikill): som em camadas por
   golpe (assobio + baque + estalo) e um som por arma; hoje é um "hit" só com tom variando.
+- **Escolhas do quiz de 2026-12-04** (thread "Escolher as próximas ideias do jogo";
+  lista completa na pasta do projeto, `direcao/proximas-ideias-2026-12-04.md`):
+  próxima rodada = **"Ritmo e porrada no ouvido"** (som em camadas por golpe, um som
+  por arma, som de abertura do super por personagem, Hora do Caos completa com
+  música acelerando no fim); a revisão que falta (3d, 3f, 3g) entra intercalada,
+  um lote entre cada rodada de feature; rumo grande seguinte = **segundo mapa**
+  (Bambuzal de Três Trilhas, com as peças do Rio).
+- **Replay + Desafio do dia** (ideia nova, 2026-12-04): o lockstep já grava a
+  partida inteira como comandos (KB por partida). Rever partidas, salvar momentos e
+  um "Desafio do dia" com a mesma semente para todo mundo + recorde local.
+  Combina com a onda de jogos para compartilhar momentos com amigos. ~0,8-1,2 M tokens.
+- **Bots com nome e rival** (ideia nova, 2026-12-04): nomes ninja gerados pela
+  semente; o bot que te derrubou 2× seguidas vira "RIVAL" com marca em cima, e
+  derrubar ele dá o letreiro "RIVAL CAIU!". História em cada partida. ~150-250 mil.
+- **Tela de fim com destaques** (ideia nova, 2026-12-04): além do placar, 3 cartões
+  ("melhor porrada", "mais resgates", "mais madeira"), estilo Battlefield, lendo o
+  placar do Tab que já existe. ~200-300 mil.
+
 ## B — depois
 
 - **Multiplayer, próximos passos** (Ciclo 2.28, 2026-11-13): (1) **rollback**

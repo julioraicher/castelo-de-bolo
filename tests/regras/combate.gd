@@ -392,3 +392,47 @@ func _travas() -> void:
 		u.set(campo, 0.0)
 	_por(u, u.global_position, Vector3(1, 0, 0))
 
+
+
+## Decisões do Julio (2026-12-04, revisão NU-01/NU-07/IT-03): a mira do jogador
+## não gruda em quem está invisível na sombra nem em quem voa; a sombra é vista de
+## perto por bots, mira e torreta (uma regra só); o Redemoinho não pega quem está
+## 3 m acima (altura padrão Config.DY_AREA).
+func _oculto_e_altura() -> void:
+	var Cfg = get_node("/root/Config")
+	var p0 := Vector3(14, 0, 0)
+	p0.y = game.arena.ground_y(p0.x, p0.z) + 0.1
+	var a = Bonecos.criar(game, 0, p0, "Oculto", false, "res://config/classes/arqueiro.tres")
+	var e = Bonecos.criar(game, 1, p0 + Vector3(5, 0, 0), "Oculto")
+	a.humano = true
+	var dir := Vector3(1, 0, 0.05).normalized()
+	_check(a._aim_assist(dir) == e, "mira: inimigo visível a 5 m deveria puxar a mira")
+	e._sombra_t = 2.0
+	_check(a._aim_assist(dir) == null, "mira: inimigo na sombra a 5 m não deveria puxar a mira")
+	_check(e.oculto_para(0, a.global_position), "sombra a 5 m: oculto para o time inimigo")
+	_check(not e.oculto_para(1, a.global_position), "sombra: nunca oculto para o próprio time")
+	e.global_position = p0 + Vector3(cfg.sombra_visto * 0.5, 0, 0)
+	_check(not e.oculto_para(0, a.global_position), "sombra de perto (< sombra_visto): deveria ser vista")
+	e._sombra_t = 0.0
+	e.global_position = p0 + Vector3(5, 0, 0)
+	e.em_voo = true
+	_check(a._aim_assist(dir) == null, "mira: quem voa na catapulta não deveria puxar a mira")
+	e.em_voo = false
+	_check(Cfg.DY_AREA < Cfg.DY_EXPLOSAO and Cfg.DY_EXPLOSAO < Cfg.DY_MIRA, "alturas: área < explosão < mira")
+	# Redemoinho: 3 m acima (muralha/ponte) não leva o pulso; no chão, leva.
+	a.set_class(load("res://config/classes/guerreiro.tres"))
+	a.humano = false
+	_por(a, p0, Vector3(1, 0, 0))
+	_por(e, p0 + Vector3(1.5, 3.0, 0), Vector3(-1, 0, 0))
+	a._spin_t = 1.0
+	a._spin_tick = 0.0
+	a._tick_buffs(0.016)
+	_check(_perto(e.hp, e.max_hp(), 0.01), "Redemoinho: quem está 3 m acima não deveria levar dano")
+	_check(e._knock.length() < 0.01, "Redemoinho: quem está 3 m acima não deveria ser puxado")
+	_por(e, p0 + Vector3(1.5, 0, 0), Vector3(-1, 0, 0))
+	a._spin_t = 1.0
+	a._spin_tick = 0.0
+	a._tick_buffs(0.016)
+	_check(e.hp < e.max_hp() - 0.01, "Redemoinho: quem está no chão do lado deveria levar dano")
+	a._spin_t = 0.0
+	Bonecos.limpar(game, [a, e])

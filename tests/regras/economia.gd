@@ -462,3 +462,49 @@ func _catapulta() -> void:
 		"catapulta: deveria cair em x=%.1f, caiu em x=%.1f" % [alvo.x, u.global_position.x])
 	var fwd: Vector3 = game.arena.forward(cat.team)
 	_check(alvo.x * fwd.x > game.arena.map.castle_distance * 0.3, "catapulta: a queda com força 1 fica na metade inimiga")
+
+
+## Decisão do Julio (2026-12-04, IT-02): construir é a mesma ação em toda peça.
+## Torreta e maquininha também pedem o Construtor quase parado e aceleram no modo
+## teste; o Mutirão (E do Construtor) adianta a torreta em obra, não só a casa.
+func _obra_igual() -> void:
+	var t = null
+	for x in game.torretas:
+		if not x.pronta():
+			t = x
+			break
+	var u = _lenhador()
+	if t == null or u == null:
+		_check(false, "obra igual: faltou torreta vazia ou Construtor")
+		return
+	var team0: int = u.team
+	u.team = t.team
+	_por(u, t.global_position + Vector3(1.0, 0, 0), Vector3(-1, 0, 0))
+	u.velocity = Vector3(3.0, 0, 0)
+	_check(game.ritmo_obra(t.team, t.global_position, cfg.raio_obra_torreta) == 0.0,
+		"torreta: Construtor passando (3 m/s) não deveria construir")
+	u.velocity = Vector3.ZERO
+	var base: float = game.ritmo_obra(t.team, t.global_position, cfg.raio_obra_torreta)
+	_check(base > 0.0, "torreta: Construtor parado do lado deveria construir")
+	game.sandbox = true
+	var rapido: float = game.ritmo_obra(t.team, t.global_position, cfg.raio_obra_torreta)
+	game.sandbox = false
+	_check(_perto(rapido, base * cfg.sandbox_obra_mult, 0.001), "torreta: modo teste deveria acelerar a obra")
+	# Mutirão: torreta em obra (com madeira entregue) é a obra mais perto.
+	t.madeira_entregue = t.custo()
+	t.add_progress(0.0)
+	_check(game.obra_mais_perto(t.team, t.global_position, 6.0) == t, "Mutirão: torreta em obra deveria ser a obra mais perto")
+	u.set_class(load("res://config/classes/construtor.tres"))
+	_por(u, t.global_position + Vector3(1.0, 0, 0), Vector3(-1, 0, 0))
+	u.power = u.POWER_MAX
+	var p0: float = t.progresso
+	u._use_power()
+	_check(t.progresso > p0 + 0.01 or t.pronta(), "Mutirão: deveria adiantar a torreta em obra (%.2f -> %.2f)" % [p0, t.progresso])
+	if t.pronta():
+		t.take_hit(t.max_hp() + 1.0, 1 - t.team)
+	else:
+		t.estado = t.Estado.VAZIO
+		t._casa.visible = false
+	t.madeira_entregue = 0
+	t.progresso = 0.0
+	u.team = team0

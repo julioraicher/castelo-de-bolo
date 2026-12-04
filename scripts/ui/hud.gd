@@ -364,8 +364,8 @@ func _chip(team: int) -> PanelContainer:
 	_chip_estado.append(estado)
 	var peso_row := HBoxContainer.new()
 	peso_row.add_theme_constant_override("separation", 6)
-	peso_row.add_child(Icone.novo("espirito", Estilo.FANTASMA, 14))
-	var peso := Estilo.barra(Estilo.FANTASMA, Vector2(110, 7))
+	peso_row.add_child(Icone.novo("espirito", Estilo.COR_ESPIRITO, 14))
+	var peso := Estilo.barra(Estilo.COR_ESPIRITO, Vector2(110, 7))
 	peso.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	peso.tooltip_text = "Peso da máscara (espíritos presos)"
 	peso_row.add_child(peso)
@@ -425,7 +425,7 @@ func _build_jogador(root: Control) -> void:
 	chi_row.add_theme_constant_override("separation", 8)
 	v.add_child(chi_row)
 	# Medidor de Chi: enche lutando; cheio libera o poder no E.
-	_power_bar = Estilo.barra(Estilo.FANTASMA, Vector2(170, 10))
+	_power_bar = Estilo.barra(Estilo.COR_CHI, Vector2(170, 10))
 	_power_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	chi_row.add_child(_power_bar)
 	_power_key = Estilo.tecla("E", Estilo.T_PEQUENO + 2)
@@ -436,7 +436,7 @@ func _build_jogador(root: Control) -> void:
 	_super_row = HBoxContainer.new()
 	_super_row.add_theme_constant_override("separation", 8)
 	v.add_child(_super_row)
-	_super_bar = Estilo.barra(Estilo.OURO, Vector2(170, 10))
+	_super_bar = Estilo.barra(Estilo.COR_SUPER, Vector2(170, 10))
 	_super_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_super_row.add_child(_super_bar)
 	_super_key = Estilo.tecla("R", Estilo.T_PEQUENO + 2)
@@ -447,11 +447,11 @@ func _build_jogador(root: Control) -> void:
 	_quick_row = HBoxContainer.new()
 	_quick_row.add_theme_constant_override("separation", 8)
 	v.add_child(_quick_row)
-	_quick_bar = Estilo.barra(Estilo.OURO, Vector2(170, 8))
+	_quick_bar = Estilo.barra(Estilo.COR_Q, Vector2(170, 8))
 	_quick_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_quick_row.add_child(_quick_bar)
 	_quick_row.add_child(Estilo.tecla("Q", Estilo.T_PEQUENO + 2))
-	_quick_label = Estilo.rotulo("", Estilo.T_PEQUENO, Estilo.OURO, Estilo.NUMERO)
+	_quick_label = Estilo.rotulo("", Estilo.T_PEQUENO, Estilo.COR_Q, Estilo.NUMERO)
 	_quick_row.add_child(_quick_label)
 
 	# Estoque de madeira do time (o que o Construtor trouxe para o depósito).
@@ -795,7 +795,7 @@ func update_state(game: Game) -> void:
 		_power_key.visible = true
 		_power_key.modulate = Color.WHITE
 		_power_label.text = u.stats.power_name + "!"
-		_cor_texto(_power_label, Estilo.FANTASMA)
+		_cor_texto(_power_label, Estilo.COR_CHI)
 	else:
 		_power_bar.modulate = Color(1, 1, 1, 0.85)
 		_power_key.visible = tem_poder

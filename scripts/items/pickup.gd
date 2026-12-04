@@ -12,7 +12,7 @@ extends Node3D
 
 const KINDS := ["pocao", "escudo", "velocidade", "dano", "medidor"]
 const COLORS := {"pocao": Color(1.0, 0.3, 0.4), "escudo": Color(0.35, 0.85, 1.0), "velocidade": Color(1.0, 0.85, 0.2),
-		"dano": Color(1.0, 0.15, 0.1), "medidor": Color(0.85, 0.4, 1.0)}
+		"dano": Color(1.0, 0.15, 0.1), "medidor": Estilo.COR_CHI}
 const NAMES := {"pocao": "Poção", "escudo": "Escudo", "velocidade": "Velocidade", "dano": "Dano dobrado", "medidor": "Poder cheio"}
 const ALTURA := 0.95   # m do meio do objeto acima do chão
 const ESCALA := 1.35

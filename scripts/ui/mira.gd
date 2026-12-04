@@ -269,14 +269,14 @@ func _desenhar() -> void:
 		_tela.draw_arc(m, 16.0 * f, 0.0, TAU, 40, Color(1, 1, 1, 0.12), 2.5 * f, true)
 		if chi >= 1.0:
 			var pulso := 0.5 + 0.5 * sin(_t * 6.0)
-			_tela.draw_arc(m, 16.0 * f, 0.0, TAU, 40, Color(OURO, 0.25 + 0.2 * pulso), (6.0 + 3.0 * pulso) * f, true)
-			_tela.draw_arc(m, 16.0 * f, 0.0, TAU, 40, OURO, 2.5 * f, true)
+			_tela.draw_arc(m, 16.0 * f, 0.0, TAU, 40, Color(Estilo.COR_CHI, 0.25 + 0.2 * pulso), (6.0 + 3.0 * pulso) * f, true)
+			_tela.draw_arc(m, 16.0 * f, 0.0, TAU, 40, Estilo.COR_CHI, 2.5 * f, true)
 		elif chi > 0.0:
-			_tela.draw_arc(m, 16.0 * f, -PI / 2.0, -PI / 2.0 + TAU * chi, 40, Color(0.91, 0.72, 0.29, 0.85), 2.5 * f, true)
+			_tela.draw_arc(m, 16.0 * f, -PI / 2.0, -PI / 2.0 + TAU * chi, 40, Color(Estilo.COR_CHI, 0.85), 2.5 * f, true)
 	# Recarga do Q: tracinho embaixo.
 	if u.tem_rapida() and not u.quick_ready():
 		var q := u.quick_ratio()
-		_tela.draw_arc(m, 20.0 * f, PI * 0.15, PI * 0.15 + PI * 0.7 * q, 24, Color(0.62, 0.89, 1.0, 0.9), 2.0 * f, true)
+		_tela.draw_arc(m, 20.0 * f, PI * 0.15, PI * 0.15 + PI * 0.7 * q, 24, Color(Estilo.COR_Q, 0.9), 2.0 * f, true)
 	# Vida baixa: pulso vermelho.
 	if u.alive and u.hp_ratio() < Config.cfg.vida_baixa_frac:
 		var s := sin(_t * 8.0)

@@ -46,11 +46,13 @@ const ORDEM := [
 	["poderes", "_super_uma_vez"],
 	["poderes", "_super_nivel1"],
 	["economia", "_torretas"],
+	["economia", "_obra_igual"],
 	["economia", "_catapulta"],
 	["partida", "_equilibrio_classes"],
 	["partida", "_respawn_cresce"],
 	["partida", "_bolo_mascara_cheia"],
 	["combate", "_mira"],
+	["combate", "_oculto_e_altura"],
 	["partida", "_placar"],
 	["reanimar", "_reanimar"],
 	["reanimar", "_finalizar"],
@@ -74,6 +76,7 @@ const ORDEM := [
 	["dados", "_rio_sem_ilha"],
 	["dados", "_sons_proprios"],
 	["partida", "_relogio"],
+	["sistema", "_tempo_online"],
 ]
 
 

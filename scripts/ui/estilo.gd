@@ -52,7 +52,13 @@ const VERMELHO := Color("ff6a5f")      # time vermelho / perigo
 const TEXTO := Color("fff1d6")         # letra clara (papel quente)
 const TEXTO_FRACO := Color("c8b494")   # apoio
 const TEXTO_BOTAO := Color("2b1606")   # letra escura sobre ouro
-const FANTASMA := Color(0.45, 1.0, 0.62)  # espíritos, Chi pronto (cor do jogo)
+const FANTASMA := Color(0.45, 1.0, 0.62)  # espíritos (cor do jogo)
+# Uma cor por medidor, igual em HUD, mira, item e manual (decisão do Julio
+# 2026-12-04, UI-10): Q azul-claro, Chi roxo, Super dourado, espírito verde.
+const COR_Q := Color(0.62, 0.89, 1.0)
+const COR_CHI := Color(0.78, 0.5, 1.0)
+const COR_SUPER := OURO
+const COR_ESPIRITO := FANTASMA
 const PAINEL := Color(LACA, 0.93)
 # Nomes antigos, apontando para a paleta nova.
 const CIANO := AZUL

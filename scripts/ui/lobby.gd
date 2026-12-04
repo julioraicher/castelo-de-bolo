@@ -196,10 +196,10 @@ func _montar_sala() -> void:
 		direita.add_child(ajustes)
 		ajustes.add_child(_texto("Tempo", Estilo.T_PEQUENO, Estilo.OURO, false))
 		var tempo := OptionButton.new()
-		for m in [10, 15]:
+		for m in Rede.TEMPOS:
 			tempo.add_item("%d min" % m)
-		tempo.selected = 0 if int(Rede.sala.get("tempo", 15)) == 10 else 1
-		tempo.item_selected.connect(func(i: int): Rede.ajustar("tempo", [10, 15][i]))
+		tempo.selected = maxi(0, Rede.TEMPOS.find(int(Rede.sala.get("tempo", Rede.tempo_padrao()))))
+		tempo.item_selected.connect(func(i: int): Rede.ajustar("tempo", Rede.TEMPOS[i]))
 		ajustes.add_child(tempo)
 		ajustes.add_child(_texto("Bots", Estilo.T_PEQUENO, Estilo.OURO, false))
 		var dif := OptionButton.new()
@@ -219,7 +219,7 @@ func _montar_sala() -> void:
 		botoes.add_child(_botao("Embaralhar times", func(): Rede.embaralhar()))
 	else:
 		v.add_child(_texto("Clique numa vaga para ir para ela. Vaga vazia vira bot.", Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
-		direita.add_child(_texto("%d min  ·  bots %s" % [int(Rede.sala.get("tempo", 15)), Settings.DIFFICULTIES[int(Rede.sala.get("dificuldade", 1))]], Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
+		direita.add_child(_texto("%d min  ·  bots %s" % [int(Rede.sala.get("tempo", Rede.tempo_padrao())), Settings.DIFFICULTIES[int(Rede.sala.get("dificuldade", 1))]], Estilo.T_PEQUENO, Estilo.TEXTO_FRACO, false))
 
 	var colunas := HBoxContainer.new()
 	colunas.add_theme_constant_override("separation", 14)

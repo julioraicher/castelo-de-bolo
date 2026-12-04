@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 		if not u.alive or u.team == time:
 			continue
 		var d := u.global_position - global_position
-		if absf(d.y) > 1.5:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		if d.length() <= Config.cfg.armadilha_raio:
@@ -113,7 +113,7 @@ func _explode() -> void:
 		if not u.alive or u.team == time:
 			continue
 		var d := u.global_position - global_position
-		if absf(d.y) > 1.5:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		if d.length() <= r:

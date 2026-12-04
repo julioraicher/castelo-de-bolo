@@ -87,7 +87,7 @@ func _curar_sombra() -> void:
 		if not u.alive or u.team != time or u.em_voo:
 			continue
 		var d := u.global_position - global_position
-		if absf(d.y) > 2.0:
+		if absf(d.y) > Config.DY_AREA:
 			continue
 		d.y = 0
 		if d.length() > cfg.herois.bosque_sombra:
@@ -133,6 +133,8 @@ func _tick_tocha(delta: float) -> void:
 			if not u.alive or u.team != time or u.em_voo:
 				continue
 			var d := u.global_position - global_position
+			if absf(d.y) > Config.DY_AREA:
+				continue
 			d.y = 0
 			if d.length() <= cfg.herois.tocha_raio * _escala:
 				u.take_damage(cfg.herois.tocha_dano * 0.5, null, d.normalized() if d.length() > 0.1 else Vector3.FORWARD, 0.2, false, "brasa", 1)

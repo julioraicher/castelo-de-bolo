@@ -259,6 +259,8 @@ func _aterrissar(u: Unit, p1: Vector3, brilho: Node) -> void:
 		if not v.alive or v.team == team or v == u:
 			continue
 		var d := v.global_position - p1
+		if absf(d.y) > Config.DY_EXPLOSAO:
+			continue
 		d.y = 0
 		if d.length() <= cfg.catapulta_raio:
 			var dir := d.normalized() if d.length() > 0.05 else Vector3.FORWARD

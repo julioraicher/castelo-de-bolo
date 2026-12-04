@@ -69,9 +69,11 @@ arquitetura geral; leia daqui a seção do sistema em que vai mexer.
   estado de regra. Estrutura nova com estado de regra = `hash_estado()` + entrar
   num desses pedaços.
 - Golpe no arco: `Game.no_arco` e `Game.mais_perto_no_arco` (plantas, árvore,
-  andaime; a torreta usa `no_arco`). Obra: `Game.ritmo_obra(time, pos, raio,
-  parado_vel)` (bairro, torreta, maquininha); raios em `cfg.raio_obra_*`.
-- Leituras públicas da Unit para as peças: `defende_de(dir)`, `escondido()`,
+  andaime; a torreta usa `no_arco`). Obra: `Game.ritmo_obra(time, pos, raio)`
+  (bairro, torreta, maquininha: mesma regra, parado + modo teste; só o raio muda,
+  `cfg.raio_obra_*`); Mutirão usa `Game.obra_mais_perto` (casa ou torreta).
+- Altura de "está no raio": `Config.DY_AREA` (1,8), `DY_EXPLOSAO` (2,5), `DY_MIRA` (4,0).
+- Leituras públicas da Unit para as peças: `defende_de(dir)`, `oculto_para(time, de)`,
   `em_casulo()`, `veste(cls)`. Mira da torreta = `Torreta.mira_y` (regra; o nó
   da besta só copia).
 

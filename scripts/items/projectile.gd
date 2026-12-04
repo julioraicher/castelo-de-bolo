@@ -274,7 +274,7 @@ func _explode(at: Vector3) -> void:
 		if not u.alive or u.team == owner_unit.team:
 			continue
 		var d := u.global_position - at
-		if absf(d.y) > 2.5:  # em cima da muralha / embaixo da ponte
+		if absf(d.y) > Config.DY_EXPLOSAO:  # em cima da muralha / embaixo da ponte
 			continue
 		d.y = 0
 		if d.length() <= r:
@@ -299,7 +299,7 @@ func _estilhaco(at: Vector3) -> void:
 		if not u.alive or u.team == owner_unit.team or u.em_voo:
 			continue
 		var d := u.global_position - at
-		if absf(d.y) > 2.5:
+		if absf(d.y) > Config.DY_EXPLOSAO:
 			continue
 		d.y = 0
 		if d.length() <= r:

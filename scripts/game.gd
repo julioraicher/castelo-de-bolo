@@ -767,12 +767,13 @@ func respawn_atual() -> float:
 			Config.cfg.respawn_max)
 
 
-## Σ velocidade_obra dos Construtores do time a menos de `raio` m de `pos` (com
-## parado_vel > 0, só os quase parados), marcando-os construindo. Revisão 3b
-## (IT-02): torreta, maquininha e bairro tinham uma cópia cada. O raio, o
-## "parado" e o acelerador do modo teste continuam de cada peça (igualar muda
-## regra: decisão do Julio).
-func ritmo_obra(team: int, pos: Vector3, raio: float, parado_vel := 0.0) -> float:
+## Σ velocidade_obra dos Construtores do time a menos de `raio` m de `pos`,
+## só os quase parados (< obra_parado_vel), marcando-os construindo, já com o
+## acelerador do modo teste. Construir é a mesma ação em toda peça (decisão do
+## Julio 2026-12-04, IT-02): só o raio muda, porque as peças têm tamanhos
+## diferentes (raio_obra_* no game_config).
+func ritmo_obra(team: int, pos: Vector3, raio: float) -> float:
+	var parado_vel := Config.cfg.obra_parado_vel
 	var rate := 0.0
 	for u in units:
 		if u.alive and u.team == team and u.lenhador() and not u.carried_princess and not u.carried_tora \
@@ -780,7 +781,7 @@ func ritmo_obra(team: int, pos: Vector3, raio: float, parado_vel := 0.0) -> floa
 				and (parado_vel <= 0.0 or Vector2(u.velocity.x, u.velocity.z).length() < parado_vel):
 			rate += u.stats.velocidade_obra
 			u.building_t = 0.25
-	return rate
+	return rate * mult_obra()
 
 
 ## Obra e entrega de madeira das casas: mais rápidas no modo teste.
@@ -1387,6 +1388,21 @@ func nearest_oficina(team: int, from: Vector3, max_dist: float, unbuilt_only: bo
 		if d < best_d:
 			best_d = d
 			best = of
+	return best
+
+
+## Obra em andamento do time mais perto (casa ou torreta): o Mutirão adianta
+## qualquer uma (decisão do Julio 2026-12-04, IT-02; antes só a casa).
+func obra_mais_perto(team: int, from: Vector3, max_dist: float) -> Node3D:
+	var best: Node3D = nearest_oficina(team, from, max_dist, true)
+	var best_d := from.distance_to(best.global_position) if best else max_dist
+	for t in torretas:
+		if t.team != team or t.estado != Torreta.Estado.OBRA:
+			continue
+		var d := from.distance_to(t.global_position)
+		if d < best_d:
+			best_d = d
+			best = t
 	return best
 
 
