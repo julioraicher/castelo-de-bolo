@@ -3,7 +3,7 @@ extends RefCounted
 ## Marca no chão dos poderes de área: um quadrado só, com um shader que desenha
 ## o símbolo de cada poder (1 draw call por zona, sem textura):
 ##   nuvem       borda de pincel de tinta (sumi-e) e manchas de tinta girando
-##   selo        estrela de 5 pontas (Kitsune Sombria) e anel de "escrita" correndo
+##   selo        anéis e "escrita" correndo (Kitsune Sombria; o desenho vem do Assinatura.selo)
 ##   coluna_fogo língua de fogo-raposa na borda e 3 caudas girando dentro
 ##   chuva       sombras das flechas chegando, borda tracejada e 4 setas fechando
 ## A borda some como um relógio conforme o tempo do poder acaba. Um aro fino na
@@ -70,14 +70,9 @@ void fragment() {
 		// Selo: sombra escura por baixo e traço de luz por cima.
 		x = step(r, 1.0) * 0.14;
 		c = mix(c, cor.rgb, x); al = max(al, x);
-		float th = t * 0.25;
-		float d = 9.0;
-		for (int i = 0; i < 5; i++) {
-			float a0 = th + float(i) * 1.2566371;
-			float a1 = th + float(i + 2) * 1.2566371;
-			d = min(d, seg(p, 0.76 * vec2(cos(a0), sin(a0)), 0.76 * vec2(cos(a1), sin(a1))));
-		}
-		d = min(d, abs(r - 0.78));
+		// Decisão 8 (FX-06): sem a estrela de 5 pontas (só o Onmyoji tem estrela;
+		// o desenho da Kitsune Sombria vem do Assinatura.selo por cima).
+		float d = abs(r - 0.78);
 		float aneis = min(abs(r - 0.97), abs(r - 0.84));
 		x = smoothstep(0.045, 0.02, min(d, aneis)) * 0.55;
 		c = mix(c, escuro, x); al = max(al, x);

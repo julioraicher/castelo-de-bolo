@@ -275,7 +275,7 @@ static func selo(g: Node, pos: Vector3, pal: Variant, raio: float, dur: float, o
 	m.set_shader_parameter("cor", p[1])
 	m.set_shader_parameter("cor_nucleo", p[0])
 	m.set_shader_parameter("cor_tinta", TINTA)
-	m.set_shader_parameter("pontas", o.get("pontas", 5))
+	m.set_shader_parameter("pontas", o.get("pontas", 0))  # decisão 8 (FX-07): estrela só quando pedem
 	m.set_shader_parameter("petalas", o.get("petalas", 0))
 	m.set_shader_parameter("giro", o.get("giro", 0.06))
 	m.set_shader_parameter("semente", randf())

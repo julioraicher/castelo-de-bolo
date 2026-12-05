@@ -182,6 +182,8 @@ static func _vida(n: Node3D, m: ShaderMaterial, escrita: float, dur: float) -> T
 static func selo(g: Node, pos: Vector3, quem: Variant, raio: float, dur: float, o: Dictionary = {}) -> Node3D:
 	var d := de(quem)
 	if d.is_empty():
+		# Decisão 8 (FX-07): classe sem assinatura avisa e sai com o círculo do kit.
+		push_warning("Assinatura.selo: '%s' sem entrada em DADOS (selo de reserva)" % _id(quem))
 		return Magia.selo(g, pos, paleta(quem), raio, dur, {"escrita": 0.18, "giro": 0.1})
 	var oo := {"giro": d.get("giro", 0.05), "pulso": d.get("pulso", 0.0)}
 	if quem is Unit:

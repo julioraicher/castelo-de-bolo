@@ -57,19 +57,10 @@ static func dohyo(u: Unit, r: float, dur: float) -> void:
 	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	g.add_child(n)
 	n.global_position = at
-	var anel := TorusMesh.new()
-	anel.inner_radius = r - 0.12
-	anel.outer_radius = r + 0.12
-	anel.rings = 40
-	anel.ring_segments = 6
-	var pecas: Array = [[anel, Transform3D(Basis.from_scale(Vector3(1, 0.6, 1)), Vector3(0, 0.15, 0))]]
-	var fita := BoxMesh.new()
-	fita.size = Vector3(0.12, 0.45, 0.03)
-	for i in 12:
-		var a := TAU * i / 12.0
-		pecas.append([fita, Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * r, -0.05, sin(a) * r))])
-	var mat := Fx.unshaded(Color(0.98, 0.95, 0.86))
-	Fx.montar_pecas(n, pecas, mat)
+	# Decisão 8 (FX-20): shimenawa de palha torcida (MalhaPintada.corda, a mesma
+	# da árvore do Kodama) com 12 papéis shide, pintada com a luz do tema; antes
+	# toro + caixas brancas chapadas.
+	FxBase.malha(n, _malha_dohyo(r), MalhaPintada.material(g))
 	n.scale = Vector3(0.3, 1, 0.3)
 	var tw := n.create_tween()
 	tw.tween_property(n, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -77,6 +68,17 @@ static func dohyo(u: Unit, r: float, dur: float) -> void:
 	tw.tween_property(n, "scale", Vector3(1, 0.01, 1), 0.3)
 	tw.tween_callback(n.queue_free)
 	Magia.brasas(g, at, SAL, 20, r, dur * 0.4)
+
+
+static func _malha_dohyo(r: float) -> ArrayMesh:
+	return FxBase.cache("herois/dohyo_%.2f" % r, func() -> ArrayMesh:
+		var st := MalhaPintada.novo()
+		MalhaPintada.corda(st, Vector3(0, 0.15, 0), r, 0.11, Color(0.86, 0.74, 0.48), 40, 6)
+		for i in 12:
+			var a := TAU * i / 12.0
+			var b := Basis(Vector3.UP, -a) * Basis(Vector3.RIGHT, 0.08)
+			MalhaPintada.caixa(st, Vector3(cos(a) * r, -0.08, sin(a) * r), Vector3(0.06, 0.2, 0.012), b, PAPEL, 0.0)
+		return MalhaPintada.fim(st))
 
 
 # --- Kappa ---------------------------------------------------------------------

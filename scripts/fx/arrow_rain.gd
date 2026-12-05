@@ -39,20 +39,16 @@ func setup(game: Game, shooter: Unit, center: Vector3, radius: float, damage: fl
 	var col := Config.team_color(shooter.team)
 	_marker_mat = MarcaChao.criar(self, "chuva", radius, col.lightened(0.2), col, duration, WARN)
 
-	var arrow := CylinderMesh.new()
-	arrow.top_radius = 0.07
-	arrow.bottom_radius = 0.02
-	arrow.height = 1.5
-	arrow.radial_segments = 5
-	arrow.rings = 1
-	arrow.material = Fx.unshaded(Config.team_color(shooter.team).lightened(0.55))
+	# Decisão 8 (FX-20): a mesma flecha do tiro normal (haste, ponta e penas na
+	# cor do time) no lugar do cilindro chapado.
 	_mm = MultiMesh.new()
 	_mm.transform_format = MultiMesh.TRANSFORM_3D
-	_mm.mesh = arrow
+	_mm.mesh = FxProjetil.malha_flecha(Config.team_color(shooter.team).lightened(0.35))
 	_mm.instance_count = MAX_ARROWS
 	_mm.visible_instance_count = 0
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = _mm
+	mmi.material_override = FxProjetil.mat_solido()
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
 
@@ -95,7 +91,7 @@ func _physics_process(delta: float) -> void:
 			i += 1
 	_mm.visible_instance_count = _arrows.size()
 	for k in _arrows.size():
-		_mm.set_instance_transform(k, Transform3D(Basis(Vector3.RIGHT, 0.15), _arrows[k]))
+		_mm.set_instance_transform(k, Transform3D(Basis(Vector3.RIGHT, 0.15 - PI / 2).scaled(Vector3.ONE * 1.3), _arrows[k]))  # ponta (-z) para baixo
 
 
 func _hit_inside() -> void:

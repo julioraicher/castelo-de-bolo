@@ -18,7 +18,6 @@ var _value := 5.0
 var _duration := 3.0
 var _t := 0.0
 var _pulse_t := 0.0
-var _mat: StandardMaterial3D
 
 
 func setup(game: Game, owner_unit: Unit, center: Vector3, kind: String, radius: float, value: float, duration: float) -> void:
@@ -41,13 +40,11 @@ func setup(game: Game, owner_unit: Unit, center: Vector3, kind: String, radius: 
 			Magia.vortice(self, "nevoa", radius * 0.3, 2.4, duration + 0.3, {"r_topo": 1.4, "gira": -0.6, "sobe": -0.2, "base": 0.25, "topo": 0.06, "alfa": 0.65, "tinta": 0.03})
 			Sfx.play("hit", center, 0.1)
 		"selo":
-			# Talismãs em pé formando o círculo + anel de raio.
-			_mat = Fx.unshaded(col * 1.6)
-			var card := BoxMesh.new()
-			card.size = Vector3(0.35, 0.8, 0.02)
+			# Talismãs de papel em pé formando o círculo + anel de raio. Decisão 8
+			# (FX-06): peça "papel" do atlas das assinaturas no lugar da caixa chapada.
 			for i in 10:
 				var a := TAU * i / 10.0
-				var mi := _part(card, Vector3(cos(a) * radius, 0.6, sin(a) * radius), _mat)
+				var mi := Assinatura.peca_fixa(self, Vector3(cos(a) * radius, 0.6, sin(a) * radius), "papel", col.lightened(0.35), 2.2)
 				mi.rotation.y = -a + PI / 2
 			for i in 10:
 				var a0 := TAU * i / 10.0
